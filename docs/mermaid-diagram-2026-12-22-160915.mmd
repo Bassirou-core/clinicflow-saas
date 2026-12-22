@@ -1,0 +1,113 @@
+classDiagram
+    %% --- Hiérarchie des Utilisateurs (Héritage) ---
+    class Utilisateur {
+        <<Abstract>>
+        +int id
+        +string nom
+        +string prenom
+        +string email
+        +string telephone
+        +string motDePasse
+        +string role
+        +bool actif
+        +seConnecter() bool
+        +modifierProfil() void
+    }
+
+    class Medecin {
+        +string numeroOrdre
+        +float tarifConsultation
+        +text bio
+        +definirDisponibilites() void
+        +redigerConsultation() Consultation
+    }
+
+    class Patient {
+        +date dateNaissance
+        +string sexe
+        +string groupeSanguin
+        +string adresse
+        +text allergies
+        +prendreRendezVous() RendezVous
+        +telechargerOrdonnance() PDF
+    }
+
+    class Secretaire {
+        +string matricule
+        +string poste
+        +confirmerRendezVous() void
+        +encaisserPaiement() Facture
+    }
+
+    Utilisateur <|-- Medecin
+    Utilisateur <|-- Patient
+    Utilisateur <|-- Secretaire
+
+    %% --- Classes Métier & SaaS ---
+    class Clinique {
+        +int id
+        +string nom
+        +string adresse
+        +string ville
+        +string telephone
+        +string email
+        +string statutAbonnement
+        +ajouterMedecin() void
+        +consulterStatistiques() array
+    }
+
+    class Specialite {
+        +int id
+        +string libelle
+        +text description
+    }
+
+    class RendezVous {
+        +int id
+        +datetime dateHeureDebut
+        +datetime dateHeureFin
+        +string motif
+        +string statut
+        +verifierDisponibilite() bool
+        +annuler() void
+    }
+
+    class Consultation {
+        +int id
+        +datetime dateConsultation
+        +text diagnostic
+        +text observations
+        +string tension
+        +float poids
+        +cloturerConsultation() void
+    }
+
+    class Ordonnance {
+        +int id
+        +string codeVerification
+        +datetime dateEmission
+        +text contenuMedicaments
+        +genererPDF() PDF
+        +genererQRCode() Image
+        +verifierAuthenticite() bool
+    }
+
+    class Facture {
+        +int id
+        +string numeroFacture
+        +float montantFCFA
+        +string modePaiement
+        +string statutPaiement
+        +genererRecuPDF() PDF
+    }
+
+    %% --- Associations et Multiplicités ---
+    Clinique "1" --> "1..*" Medecin : emploie
+    Clinique "1" --> "1..*" Secretaire : emploie
+    Specialite "1" --> "0..*" Medecin : qualifie
+    Clinique "1" --> "0..*" RendezVous : héberge
+    Patient "1" --> "0..*" RendezVous : réserve
+    Medecin "1" --> "0..*" RendezVous : reçoit
+    RendezVous "1" --> "0..1" Consultation : aboutit à
+    Consultation "1" --> "0..1" Ordonnance : génère
+    Consultation "1" --> "1" Facture : génère

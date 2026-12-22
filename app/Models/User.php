@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    use Notifiable;
+
+    protected $fillable = [
+        'clinique_id', 'specialite_id', 'nom', 'prenom', 'email', 'telephone',
+        'password', 'role', 'actif', 'numero_ordre', 'tarif_consultation',
+        'bio', 'date_naissance', 'sexe', 'groupe_sanguin', 'adresse',
+        'allergies', 'matricule', 'poste',
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'actif' => 'boolean',
+        ];
+    }
+
+    public function clinique()
+    {
+        return $this->belongsTo(Clinique::class);
+    }
+
+    public function specialite()
+    {
+        return $this->belongsTo(Specialite::class);
+    }
+
+    public function rendezVousPatient()
+    {
+        return $this->hasMany(RendezVous::class, 'patient_id');
+    }
+
+    public function rendezVousMedecin()
+    {
+        return $this->hasMany(RendezVous::class, 'medecin_id');
+    }
+}
