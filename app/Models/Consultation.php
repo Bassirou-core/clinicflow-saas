@@ -23,6 +23,16 @@ class Consultation extends Model
         return $this->hasOne(Ordonnance::class);
     }
 
+    // Crée la facture au tarif du médecin (une seule par consultation)
+    public function genererFacture(): Facture
+    {
+        return $this->facture()->firstOrCreate([], [
+            'numero_facture' => sprintf('FAC-%s-%06d', $this->date_consultation->format('Y'), $this->id),
+            'montant_fcfa' => (int) round($this->rendezVous->medecin->tarif_consultation ?? 0),
+            'statut_paiement' => 'impayee',
+        ]);
+    }
+
     public function facture()
     {
         return $this->hasOne(Facture::class);

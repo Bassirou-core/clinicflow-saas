@@ -48,6 +48,8 @@ class ConsultationController extends Controller
                 ]);
             }
 
+            $consultation->genererFacture();
+
             $rdv->update(['statut' => 'termine']);
         });
 

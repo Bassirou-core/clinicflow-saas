@@ -30,6 +30,12 @@
                         <td>{{ $rdv->motif }}</td>
                         <td><span class="badge text-bg-secondary">{{ str_replace('_', ' ', $rdv->statut) }}</span></td>
                         <td class="text-end">
+                            @php($facture = $rdv->consultation?->facture)
+                            @if($facture && $user->role !== 'super_admin')
+                                <a href="{{ route('facture.show', $facture) }}" class="btn btn-sm {{ $facture->statut_paiement === 'payee' ? 'btn-outline-success' : 'btn-warning' }}">
+                                    Facture {{ $facture->statut_paiement === 'payee' ? 'payée' : 'à payer' }}
+                                </a>
+                            @endif
                             @if($rdv->consultation?->ordonnance && in_array($user->id, [$rdv->patient_id, $rdv->medecin_id]))
                                 <a href="{{ route('ordonnance.pdf', $rdv->consultation->ordonnance) }}" class="btn btn-outline-primary btn-sm">Ordonnance PDF</a>
                             @endif

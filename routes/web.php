@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FactureController;
 use App\Http\Controllers\OrdonnanceController;
 use App\Http\Controllers\RendezVousController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/ordonnance/verifier/{code_verification}', [OrdonnanceController::class, 'verifier'])->name('ordonnance.verifier');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/factures/{facture}', [FactureController::class, 'show'])->name('facture.show');
+    Route::patch('/factures/{facture}/encaisser', [FactureController::class, 'encaisser'])->name('facture.encaisser');
     Route::get('/ordonnances/{ordonnance}/pdf', [OrdonnanceController::class, 'pdf'])->name('ordonnance.pdf');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/rendez-vous/nouveau', [RendezVousController::class, 'create'])->name('rdv.create');
