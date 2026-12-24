@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<h4 class="fw-bold mb-3">Rendez-vous</h4>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Rendez-vous</h4>
+    @if($user->role === 'patient')
+        <a href="{{ route('rdv.create') }}" class="btn btn-primary">Nouveau rendez-vous</a>
+    @endif
+</div>
 
 <div class="card shadow-sm border-0">
     <div class="table-responsive">

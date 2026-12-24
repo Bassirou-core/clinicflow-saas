@@ -13,20 +13,24 @@ class RendezVousController extends Controller
 {
     public function create()
     {
-        $cliniques = Clinique::where('statut_abonnement', 'actif')->get();
-        $medecins = User::with(['clinique', 'specialite'])->where('role', 'medecin')->get();
-        return view('rdv.create', compact('cliniques', 'medecins'));
+        abort_unless(Auth::user()->role === 'patient', 403);
+
+        $medecins = $this->medecinsDisponibles()->with(['clinique', 'specialite'])->orderBy('nom')->get();
+
+        return view('rdv.create', compact('medecins'));
     }
 
     public function store(Request $request)
     {
+        abort_unless(Auth::user()->role === 'patient', 403);
+
         $data = $request->validate([
             'medecin_id' => 'required|exists:users,id',
             'date_heure_debut' => 'required|date|after:now',
             'motif' => 'required|string|max:255',
         ]);
 
-        $medecin = User::findOrFail($data['medecin_id']);
+        $medecin = $this->medecinsDisponibles()->findOrFail($data['medecin_id']);
         $debut = Carbon::parse($data['date_heure_debut']);
         $fin = $debut->copy()->addMinutes(30);
 
@@ -52,6 +56,14 @@ class RendezVousController extends Controller
         ]);
 
         return redirect()->route('dashboard')->with('success', 'Rendez-vous enregistré avec succès !');
+    }
+
+    // Médecins actifs dont la clinique a un abonnement actif
+    private function medecinsDisponibles()
+    {
+        return User::where('role', 'medecin')
+            ->where('actif', true)
+            ->whereIn('clinique_id', Clinique::where('statut_abonnement', 'actif')->select('id'));
     }
 
     public function updateStatut(Request $request, RendezVous $rdv)
