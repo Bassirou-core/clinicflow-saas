@@ -1,0 +1,53 @@
+@extends('layouts.app')
+
+@section('content')
+<h4 class="fw-bold mb-3">Rendez-vous</h4>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Médecin</th>
+                    <th>Motif</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($rendezVous as $rdv)
+                    <tr>
+                        <td>{{ $rdv->date_heure_debut->format('d/m/Y H:i') }}</td>
+                        <td>{{ $rdv->patient?->prenom }} {{ $rdv->patient?->nom }}</td>
+                        <td>{{ $rdv->medecin?->prenom }} {{ $rdv->medecin?->nom }}</td>
+                        <td>{{ $rdv->motif }}</td>
+                        <td><span class="badge text-bg-secondary">{{ str_replace('_', ' ', $rdv->statut) }}</span></td>
+                        <td class="text-end">
+                            @if(in_array($user->role, ['medecin', 'secretaire', 'admin_clinique']) && in_array($rdv->statut, ['en_attente', 'confirme']))
+                                @if($rdv->statut === 'en_attente')
+                                    <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button name="statut" value="confirme" class="btn btn-success btn-sm">Confirmer</button>
+                                    </form>
+                                @elseif($user->role === 'medecin')
+                                    <a href="{{ route('consultation.create', $rdv) }}" class="btn btn-primary btn-sm">Consulter</a>
+                                @endif
+                                <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button name="statut" value="annule" class="btn btn-outline-danger btn-sm">Annuler</button>
+                                </form>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aucun rendez-vous.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+@endsection

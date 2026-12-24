@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RendezVousController;
 use Illuminate\Support\Facades\Route;
@@ -16,4 +17,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/rendez-vous/nouveau', [RendezVousController::class, 'create'])->name('rdv.create');
     Route::post('/rendez-vous', [RendezVousController::class, 'store'])->name('rdv.store');
     Route::patch('/rendez-vous/{rdv}/statut', [RendezVousController::class, 'updateStatut'])->name('rdv.statut');
+    Route::get('/rendez-vous/{rdv}/consultation', [ConsultationController::class, 'create'])->name('consultation.create');
+    Route::post('/rendez-vous/{rdv}/consultation', [ConsultationController::class, 'store'])->name('consultation.store');
 });

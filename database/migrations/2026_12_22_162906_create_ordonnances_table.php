@@ -6,20 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('ordonnances', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('consultation_id')->unique()->constrained()->cascadeOnDelete();
+            $table->uuid('code_verification')->unique();
+            $table->dateTime('date_emission');
+            $table->text('contenu_medicaments');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('ordonnances');

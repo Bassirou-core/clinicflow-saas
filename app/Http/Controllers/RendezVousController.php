@@ -56,8 +56,17 @@ class RendezVousController extends Controller
 
     public function updateStatut(Request $request, RendezVous $rdv)
     {
-        $request->validate(['statut' => 'required|in:confirme,annule,termine']);
-        $rdv->update(['statut' => $request->statut]);
+        $user = Auth::user();
+
+        $autorise = ($user->role === 'medecin' && $rdv->medecin_id == $user->id)
+            || (in_array($user->role, ['secretaire', 'admin_clinique']) && $rdv->clinique_id == $user->clinique_id);
+
+        abort_unless($autorise && in_array($rdv->statut, ['en_attente', 'confirme']), 403);
+
+        // « termine » passe uniquement par l'enregistrement d'une consultation
+        $data = $request->validate(['statut' => 'required|in:confirme,annule']);
+        $rdv->update($data);
+
         return back()->with('success', 'Statut du rendez-vous mis à jour.');
     }
 }
