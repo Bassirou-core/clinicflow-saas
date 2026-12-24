@@ -28,6 +28,8 @@ class DashboardController extends Controller
                 ->latest('date_heure_debut')->get();
         }
 
+        $rendezVous->load('consultation.ordonnance');
+
         return view('dashboard', compact('user', 'cliniques', 'rendezVous'));
     }
 }

@@ -30,6 +30,9 @@
                         <td>{{ $rdv->motif }}</td>
                         <td><span class="badge text-bg-secondary">{{ str_replace('_', ' ', $rdv->statut) }}</span></td>
                         <td class="text-end">
+                            @if($rdv->consultation?->ordonnance && in_array($user->id, [$rdv->patient_id, $rdv->medecin_id]))
+                                <a href="{{ route('ordonnance.pdf', $rdv->consultation->ordonnance) }}" class="btn btn-outline-primary btn-sm">Ordonnance PDF</a>
+                            @endif
                             @if(in_array($user->role, ['medecin', 'secretaire', 'admin_clinique']) && in_array($rdv->statut, ['en_attente', 'confirme']))
                                 @if($rdv->statut === 'en_attente')
                                     <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="d-inline">
