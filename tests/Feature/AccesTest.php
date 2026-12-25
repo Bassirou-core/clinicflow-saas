@@ -119,4 +119,15 @@ class AccesTest extends TestCase
 
         $this->post(route('login.post'), $essai)->assertTooManyRequests();
     }
+
+    public function test_le_super_admin_ne_voit_aucune_donnee_patient(): void
+    {
+        $admin = User::where('role', 'super_admin')->firstOrFail();
+
+        $this->actingAs($admin)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Les Almadies')
+            ->assertDontSee($this->patient->prenom)
+            ->assertDontSee('Contrôle');
+    }
 }

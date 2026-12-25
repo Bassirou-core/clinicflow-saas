@@ -12,10 +12,18 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
+        // Le super admin gère la plateforme : des chiffres, aucune donnée de patient
         if ($user->role === 'super_admin') {
-            $cliniques = Clinique::withCount('utilisateurs')->get();
-            $rendezVous = RendezVous::with(['clinique', 'patient', 'medecin'])->latest('date_heure_debut')->get();
-        } elseif ($user->role === 'patient') {
+            $cliniques = Clinique::withCount([
+                'utilisateurs as medecins_count' => fn ($q) => $q->where('role', 'medecin'),
+                'utilisateurs as patients_count' => fn ($q) => $q->where('role', 'patient'),
+                'rendezVous',
+            ])->orderBy('nom')->get();
+
+            return view('admin.dashboard', compact('cliniques'));
+        }
+
+        if ($user->role === 'patient') {
             $cliniques = Clinique::all();
             $rendezVous = RendezVous::with(['clinique', 'medecin.specialite'])
                 ->where('patient_id', $user->id)
