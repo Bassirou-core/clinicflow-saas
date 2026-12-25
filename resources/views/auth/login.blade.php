@@ -26,6 +26,8 @@
                         <li><strong>Super Admin :</strong> superadmin@clinicflow.sn</li>
                         <li><strong>Médecin :</strong> moussa.ndiaye@clinicflow.sn</li>
                         <li><strong>Patient :</strong> patient@clinicflow.sn</li>
+                        <li><strong>Secrétaire :</strong> secretaire.almadies@clinicflow.sn</li>
+                        <li><strong>Admin clinique :</strong> admin.almadies@clinicflow.sn</li>
                     </ul>
                 </div>
             </div>
