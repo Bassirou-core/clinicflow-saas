@@ -19,6 +19,10 @@
             @elseif(Auth::user()->role === 'patient')
                 <a href="{{ route('patient.show', Auth::id()) }}" class="cf-lien {{ request()->routeIs('patient.*') ? 'actif' : '' }}">Mon carnet de santé</a>
             @endif
+            @if(Auth::user()->role === 'admin_clinique')
+                <a href="{{ route('equipe.index') }}" class="cf-lien {{ request()->routeIs('equipe.*') ? 'actif' : '' }}">Mon équipe</a>
+                <a href="{{ route('abonnement.index') }}" class="cf-lien {{ request()->routeIs('abonnement.*') ? 'actif' : '' }}">Abonnement</a>
+            @endif
             @can('create', \App\Models\RendezVous::class)
                 <a href="{{ route('rdv.create') }}" class="cf-lien {{ request()->routeIs('rdv.create') ? 'actif' : '' }}">Nouveau rendez-vous</a>
             @endcan
@@ -35,6 +39,9 @@
             </div>
         </nav>
         <main class="cf-contenu">
+        @if(Auth::user()->clinique && Auth::user()->role !== 'patient' && ! Auth::user()->clinique->abonnementValide())
+            <div class="alert alert-warning">L'essai ou l'abonnement de la clinique est terminé : les nouvelles réservations sont fermées.</div>
+        @endif
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show">
                 {{ session('success') }}

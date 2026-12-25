@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Clinique;
+use App\Models\PaiementAbonnement;
 use App\Models\RendezVous;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,7 +21,9 @@ class DashboardController extends Controller
                 'rendezVous',
             ])->orderBy('nom')->get();
 
-            return view('admin.dashboard', compact('cliniques'));
+            $paiements = PaiementAbonnement::with('clinique')->where('statut', 'en_attente')->oldest('id')->get();
+
+            return view('admin.dashboard', compact('cliniques', 'paiements'));
         }
 
         if ($user->role === 'patient') {

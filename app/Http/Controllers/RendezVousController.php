@@ -69,12 +69,12 @@ class RendezVousController extends Controller
         return redirect()->route('dashboard')->with('success', 'Rendez-vous enregistré avec succès !');
     }
 
-    // Médecins actifs dont la clinique a un abonnement actif
+    // Médecins actifs dont la clinique est en essai ou abonnée
     private function medecinsDisponibles()
     {
         return User::where('role', 'medecin')
             ->where('actif', true)
-            ->whereIn('clinique_id', Clinique::where('statut_abonnement', 'actif')->select('id'));
+            ->whereIn('clinique_id', Clinique::valide()->select('id'));
     }
 
     public function updateStatut(Request $request, RendezVous $rdv)

@@ -20,6 +20,7 @@
                 <h1 class="display-5 fw-bold">Votre clinique, du rendez-vous à l'encaissement</h1>
                 <p class="lead my-4" style="color: #cbd5e1">La plateforme des cliniques sénégalaises : agenda sans conflit, ordonnances vérifiables par QR code et facturation en FCFA.</p>
                 <a href="{{ route('login') }}" class="btn btn-primary btn-lg">Accéder à mon espace</a>
+                <a href="{{ route('clinique.inscription') }}" class="btn btn-outline-light btn-lg">Inscrire ma clinique</a>
             </div>
 
             <div class="row g-3">
