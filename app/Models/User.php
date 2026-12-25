@@ -27,6 +27,13 @@ class User extends Authenticatable
         ];
     }
 
+    // Médecin du rendez-vous, ou secrétaire / admin de la même clinique
+    public function gere(RendezVous $rdv): bool
+    {
+        return ($this->role === 'medecin' && $rdv->medecin_id == $this->id)
+            || (in_array($this->role, ['secretaire', 'admin_clinique']) && $rdv->clinique_id == $this->clinique_id);
+    }
+
     public function clinique()
     {
         return $this->belongsTo(Clinique::class);

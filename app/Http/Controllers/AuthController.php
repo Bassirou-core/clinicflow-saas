@@ -19,7 +19,8 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        // Un compte désactivé ne peut pas se connecter
+        if (Auth::attempt([...$credentials, 'actif' => true])) {
             $request->session()->regenerate();
             return redirect()->intended('/dashboard');
         }

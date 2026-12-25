@@ -31,30 +31,31 @@
                         <td><span class="badge text-bg-secondary">{{ str_replace('_', ' ', $rdv->statut) }}</span></td>
                         <td class="text-end">
                             @php($facture = $rdv->consultation?->facture)
-                            @if($facture && $user->role !== 'super_admin')
+                            @if($facture && $user->can('view', $facture))
                                 <a href="{{ route('facture.show', $facture) }}" class="btn btn-sm {{ $facture->statut_paiement === 'payee' ? 'btn-outline-success' : 'btn-warning' }}">
                                     Facture {{ $facture->statut_paiement === 'payee' ? 'payée' : 'à payer' }}
                                 </a>
                             @endif
-                            @if($rdv->consultation?->ordonnance && in_array($user->id, [$rdv->patient_id, $rdv->medecin_id]))
+                            @if($rdv->consultation?->ordonnance && $user->can('telecharger', $rdv->consultation->ordonnance))
                                 <a href="{{ route('ordonnance.pdf', $rdv->consultation->ordonnance) }}" class="btn btn-outline-primary btn-sm">Ordonnance PDF</a>
                             @endif
-                            @if(in_array($user->role, ['medecin', 'secretaire', 'admin_clinique']) && in_array($rdv->statut, ['en_attente', 'confirme']))
+                            @can('consulter', $rdv)
+                                <a href="{{ route('consultation.create', $rdv) }}" class="btn btn-primary btn-sm">Consulter</a>
+                            @endcan
+                            @can('changerStatut', $rdv)
                                 @if($rdv->statut === 'en_attente')
                                     <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('PATCH')
                                         <button name="statut" value="confirme" class="btn btn-success btn-sm">Confirmer</button>
                                     </form>
-                                @elseif($user->role === 'medecin')
-                                    <a href="{{ route('consultation.create', $rdv) }}" class="btn btn-primary btn-sm">Consulter</a>
                                 @endif
                                 <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('PATCH')
                                     <button name="statut" value="annule" class="btn btn-outline-danger btn-sm">Annuler</button>
                                 </form>
-                            @endif
+                            @endcan
                         </td>
                     </tr>
                 @empty

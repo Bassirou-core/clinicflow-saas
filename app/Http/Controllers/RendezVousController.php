@@ -8,12 +8,13 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class RendezVousController extends Controller
 {
     public function create()
     {
-        abort_unless(Auth::user()->role === 'patient', 403);
+        Gate::authorize('create', RendezVous::class);
 
         $medecins = $this->medecinsDisponibles()->with(['clinique', 'specialite'])->orderBy('nom')->get();
 
@@ -22,7 +23,7 @@ class RendezVousController extends Controller
 
     public function store(Request $request)
     {
-        abort_unless(Auth::user()->role === 'patient', 403);
+        Gate::authorize('create', RendezVous::class);
 
         $data = $request->validate([
             'medecin_id' => 'required|exists:users,id',
@@ -68,12 +69,7 @@ class RendezVousController extends Controller
 
     public function updateStatut(Request $request, RendezVous $rdv)
     {
-        $user = Auth::user();
-
-        $autorise = ($user->role === 'medecin' && $rdv->medecin_id == $user->id)
-            || (in_array($user->role, ['secretaire', 'admin_clinique']) && $rdv->clinique_id == $user->clinique_id);
-
-        abort_unless($autorise && in_array($rdv->statut, ['en_attente', 'confirme']), 403);
+        Gate::authorize('changerStatut', $rdv);
 
         // « termine » passe uniquement par l'enregistrement d'une consultation
         $data = $request->validate(['statut' => 'required|in:confirme,annule']);

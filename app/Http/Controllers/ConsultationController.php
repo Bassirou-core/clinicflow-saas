@@ -4,21 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\RendezVous;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class ConsultationController extends Controller
 {
     public function create(RendezVous $rdv)
     {
-        $this->verifierAcces($rdv);
+        Gate::authorize('consulter', $rdv);
 
         return view('consultation.create', ['rdv' => $rdv->load('patient')]);
     }
 
     public function store(Request $request, RendezVous $rdv)
     {
-        $this->verifierAcces($rdv);
+        Gate::authorize('consulter', $rdv);
 
         $data = $request->validate([
             'diagnostic' => 'required|string|max:5000',
@@ -31,7 +31,7 @@ class ConsultationController extends Controller
         DB::transaction(function () use ($rdv, $data) {
             // Verrou : évite deux clôtures du même rendez-vous (double clic)
             $rdv = RendezVous::lockForUpdate()->findOrFail($rdv->id);
-            $this->verifierAcces($rdv);
+            Gate::authorize('consulter', $rdv);
 
             $consultation = $rdv->consultation()->create([
                 'date_consultation' => now(),
@@ -54,13 +54,5 @@ class ConsultationController extends Controller
         });
 
         return redirect()->route('dashboard')->with('success', 'Consultation enregistrée.');
-    }
-
-    private function verifierAcces(RendezVous $rdv): void
-    {
-        $user = Auth::user();
-
-        abort_unless($user->role === 'medecin' && $rdv->medecin_id == $user->id, 403);
-        abort_unless($rdv->statut === 'confirme', 403, "Ce rendez-vous n'est pas confirmé.");
     }
 }

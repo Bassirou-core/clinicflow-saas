@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Ordonnance;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class OrdonnanceController extends Controller
@@ -21,7 +21,7 @@ class OrdonnanceController extends Controller
         $ordonnance->load(self::RELATIONS);
         $rdv = $ordonnance->consultation->rendezVous;
 
-        abort_unless(in_array(Auth::id(), [$rdv->patient_id, $rdv->medecin_id]), 403);
+        Gate::authorize('telecharger', $ordonnance);
 
         $url = route('ordonnance.verifier', $ordonnance->code_verification);
         $qr = base64_encode((string) QrCode::format('svg')->size(130)->margin(0)->generate($url));
