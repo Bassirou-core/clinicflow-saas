@@ -8,6 +8,40 @@
     @endif
 </div>
 
+@php
+    $factures = $rendezVous->pluck('consultation.facture')->filter();
+    $impayees = $factures->where('statut_paiement', 'impayee');
+    $fcfa = fn ($montant) => number_format($montant, 0, ',', ' ') . ' FCFA';
+
+    $aVenir = $rendezVous->filter(fn ($r) => $r->date_heure_debut->isFuture() && in_array($r->statut, ['en_attente', 'confirme']));
+
+    $cartes = $user->role === 'patient'
+        ? [
+            'Rendez-vous à venir' => $aVenir->count(),
+            'Factures à payer' => $impayees->count(),
+            'Montant à payer' => $fcfa($impayees->sum('montant_fcfa')),
+        ]
+        : [
+            "Rendez-vous aujourd'hui" => $rendezVous->filter(fn ($r) => $r->date_heure_debut->isToday() && $r->statut !== 'annule')->count(),
+            'En attente' => $rendezVous->where('statut', 'en_attente')->count(),
+            'À encaisser' => $fcfa($impayees->sum('montant_fcfa')),
+            'Encaissé' => $fcfa($factures->where('statut_paiement', 'payee')->sum('montant_fcfa')),
+        ];
+@endphp
+
+<div class="row g-3 mb-4">
+    @foreach($cartes as $libelle => $valeur)
+        <div class="col-6 col-md">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">{{ $libelle }}</div>
+                    <div class="fs-4 fw-bold text-primary">{{ $valeur }}</div>
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
 <div class="card shadow-sm border-0">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -28,7 +62,15 @@
                         <td>{{ $rdv->patient?->prenom }} {{ $rdv->patient?->nom }}</td>
                         <td>{{ $rdv->medecin?->prenom }} {{ $rdv->medecin?->nom }}</td>
                         <td>{{ $rdv->motif }}</td>
-                        <td><span class="badge text-bg-secondary">{{ str_replace('_', ' ', $rdv->statut) }}</span></td>
+                        <td>
+                            @php([$libelle, $couleur] = [
+                                'en_attente' => ['En attente', 'warning'],
+                                'confirme' => ['Confirmé', 'primary'],
+                                'termine' => ['Terminé', 'success'],
+                                'annule' => ['Annulé', 'secondary'],
+                            ][$rdv->statut])
+                            <span class="badge text-bg-{{ $couleur }}">{{ $libelle }}</span>
+                        </td>
                         <td class="text-end">
                             @php($facture = $rdv->consultation?->facture)
                             @if($facture && $user->can('view', $facture))
