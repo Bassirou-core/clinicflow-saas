@@ -19,6 +19,7 @@
                     <button type="submit" class="btn btn-primary w-100 fw-semibold">Se connecter</button>
                 </form>
 
+                @env('local')
                 <hr class="my-4">
                 <div class="small text-muted">
                     <p class="fw-bold mb-1">Comptes de test (mot de passe : <code>password</code>) :</p>
@@ -30,6 +31,7 @@
                         <li><strong>Admin clinique :</strong> admin.almadies@clinicflow.sn</li>
                     </ul>
                 </div>
+                @endenv
             </div>
         </div>
     </div>

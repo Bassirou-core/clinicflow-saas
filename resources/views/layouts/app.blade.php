@@ -5,26 +5,62 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ClinicFlow SaaS - E-Santé</title>
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ asset('css/clinicflow.css') }}">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="{{ route('dashboard') }}">
-                ClinicFlow SaaS
-            </a>
-            @auth
-                <div class="d-flex align-items-center text-white">
-                    <span class="badge bg-light text-primary me-3 text-uppercase">{{ Auth::user()->role }}</span>
-                    <span class="me-3">{{ Auth::user()->prenom }} {{ Auth::user()->nom }}</span>
-                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
-                    </form>
+<body>
+    @auth
+    <div class="cf-app">
+        <nav class="cf-menu" aria-label="Menu principal">
+            <div class="cf-marque">ClinicFlow</div>
+            <a href="{{ route('dashboard') }}" class="cf-lien {{ request()->routeIs('dashboard') ? 'actif' : '' }}">Tableau de bord</a>
+            @if(Auth::user()->role === 'medecin')
+                <a href="{{ route('patient.index') }}" class="cf-lien {{ request()->routeIs('patient.*') ? 'actif' : '' }}">Mes patients</a>
+            @elseif(Auth::user()->role === 'patient')
+                <a href="{{ route('patient.show', Auth::id()) }}" class="cf-lien {{ request()->routeIs('patient.*') ? 'actif' : '' }}">Mon carnet de santé</a>
+            @endif
+            @can('create', \App\Models\RendezVous::class)
+                <a href="{{ route('rdv.create') }}" class="cf-lien {{ request()->routeIs('rdv.create') ? 'actif' : '' }}">Nouveau rendez-vous</a>
+            @endcan
+            <div class="cf-compte">
+                <div class="text-white">{{ Auth::user()->prenom }} {{ Auth::user()->nom }}</div>
+                <div class="mb-3">
+                    {{ ['super_admin' => 'Super admin', 'admin_clinique' => 'Admin de clinique', 'medecin' => 'Médecin', 'secretaire' => 'Secrétaire', 'patient' => 'Patient'][Auth::user()->role] }}
+                    @if(Auth::user()->clinique) · {{ Auth::user()->clinique->nom }} @endif
                 </div>
-            @endauth
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
+                </form>
+            </div>
+        </nav>
+        <main class="cf-contenu">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @yield('content')
+        </main>
+    </div>
+    @else
+    <nav class="navbar navbar-dark" style="background: var(--cf-nuit)">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url('/') }}">ClinicFlow</a>
         </div>
     </nav>
-
     <main class="container py-4">
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show">
@@ -45,6 +81,7 @@
 
         @yield('content')
     </main>
+    @endauth
 
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
 </body>

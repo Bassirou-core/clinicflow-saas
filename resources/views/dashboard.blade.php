@@ -2,7 +2,10 @@
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="fw-bold mb-0">Rendez-vous</h4>
+    <div>
+        <h1 class="h4 fw-bold mb-0">Bonjour, {{ $user->prenom }}</h1>
+        <div class="text-muted small">{{ now()->format('d/m/Y') }}</div>
+    </div>
     @if($user->role === 'patient')
         <a href="{{ route('rdv.create') }}" class="btn btn-primary">Nouveau rendez-vous</a>
     @endif
@@ -42,6 +45,58 @@
     @endforeach
 </div>
 
+@if($user->role !== 'patient')
+    @php
+        // Rendez-vous non annulés de la semaine en cours, du lundi au dimanche
+        $jours = collect(['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'])->mapWithKeys(function ($nom, $i) use ($rendezVous) {
+            $date = now()->startOfWeek()->addDays($i);
+
+            return [$nom => $rendezVous->filter(fn ($r) => $r->statut !== 'annule' && $r->date_heure_debut->isSameDay($date))->count()];
+        });
+        $maximum = max(1, $jours->max());
+
+        $payees = $factures->where('statut_paiement', 'payee');
+        $couleurs = ['wave' => '#2563eb', 'orange_money' => '#ea580c', 'especes' => '#0f172a', 'carte' => '#64748b'];
+    @endphp
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3">Rendez-vous de la semaine</h2>
+                    <div class="d-flex align-items-end gap-3" style="height: 190px">
+                        @foreach($jours as $jour => $total)
+                            <div class="flex-fill text-center small text-muted">
+                                <div>{{ $total }}</div>
+                                <div class="rounded-2 mx-auto" style="height: {{ round($total / $maximum * 140) }}px; max-width: 44px; background: var(--cf-bleu)"></div>
+                                <div class="mt-1">{{ $jour }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3">Modes de paiement</h2>
+                    @if($payees->isEmpty())
+                        <p class="text-muted small mb-0">Aucun paiement enregistré.</p>
+                    @else
+                        @foreach(\App\Models\Facture::MODES as $mode => $libelle)
+                            @php($part = round($payees->where('mode_paiement', $mode)->count() / $payees->count() * 100))
+                            <div class="small mb-3">
+                                {{ $libelle }} · {{ $part }} %
+                                <div class="cf-barre"><div style="width: {{ $part }}%; background: {{ $couleurs[$mode] }}"></div></div>
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
 <div class="card shadow-sm border-0">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -58,8 +113,14 @@
             <tbody>
                 @forelse($rendezVous as $rdv)
                     <tr>
-                        <td>{{ $rdv->date_heure_debut->format('d/m/Y H:i') }}</td>
-                        <td>{{ $rdv->patient?->prenom }} {{ $rdv->patient?->nom }}</td>
+                        <td class="text-nowrap">{{ $rdv->date_heure_debut->format('d/m/Y H:i') }}</td>
+                        <td>
+                            @if($user->role === 'medecin' && $rdv->patient && $user->can('voirCarnet', $rdv->patient))
+                                <a href="{{ route('patient.show', $rdv->patient) }}">{{ $rdv->patient->prenom }} {{ $rdv->patient->nom }}</a>
+                            @else
+                                {{ $rdv->patient?->prenom }} {{ $rdv->patient?->nom }}
+                            @endif
+                        </td>
                         <td>{{ $rdv->medecin?->prenom }} {{ $rdv->medecin?->nom }}</td>
                         <td>{{ $rdv->motif }}</td>
                         <td>
@@ -71,7 +132,8 @@
                             ][$rdv->statut])
                             <span class="badge text-bg-{{ $couleur }}">{{ $libelle }}</span>
                         </td>
-                        <td class="text-end">
+                        <td>
+                            <div class="d-flex justify-content-end gap-2 text-nowrap">
                             @php($facture = $rdv->consultation?->facture)
                             @if($facture && $user->can('view', $facture))
                                 <a href="{{ route('facture.show', $facture) }}" class="btn btn-sm {{ $facture->statut_paiement === 'payee' ? 'btn-outline-success' : 'btn-warning' }}">
@@ -86,18 +148,19 @@
                             @endcan
                             @can('changerStatut', $rdv)
                                 @if($rdv->statut === 'en_attente')
-                                    <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="d-inline">
+                                    <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="m-0">
                                         @csrf
                                         @method('PATCH')
                                         <button name="statut" value="confirme" class="btn btn-success btn-sm">Confirmer</button>
                                     </form>
                                 @endif
-                                <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="d-inline">
+                                <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="m-0">
                                     @csrf
                                     @method('PATCH')
-                                    <button name="statut" value="annule" class="btn btn-outline-danger btn-sm">Annuler</button>
+                                    <button name="statut" value="annule" class="btn btn-outline-danger btn-sm" onclick="return confirm('Annuler ce rendez-vous ?')">Annuler</button>
                                 </form>
                             @endcan
+                            </div>
                         </td>
                     </tr>
                 @empty

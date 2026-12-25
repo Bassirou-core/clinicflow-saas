@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class RendezVousController extends Controller
@@ -35,26 +36,35 @@ class RendezVousController extends Controller
         $debut = Carbon::parse($data['date_heure_debut']);
         $fin = $debut->copy()->addMinutes(30);
 
-        $conflit = RendezVous::where('medecin_id', $medecin->id)
-            ->where('statut', '!=', 'annule')
-            ->where(function ($query) use ($debut, $fin) {
-                $query->whereBetween('date_heure_debut', [$debut, $fin->copy()->subSecond()])
-                      ->orWhereBetween('date_heure_fin', [$debut->copy()->addSecond(), $fin]);
-            })->exists();
+        $conflit = DB::transaction(function () use ($medecin, $debut, $fin, $data) {
+            // Verrou sur le médecin : deux réservations simultanées passent l'une après l'autre
+            User::whereKey($medecin->id)->lockForUpdate()->first();
+
+            // Deux créneaux se chevauchent si chacun commence avant la fin de l'autre
+            $pris = RendezVous::where('statut', '!=', 'annule')
+                ->where(fn ($q) => $q->where('medecin_id', $medecin->id)->orWhere('patient_id', Auth::id()))
+                ->where('date_heure_debut', '<', $fin)
+                ->where('date_heure_fin', '>', $debut)
+                ->exists();
+
+            if (! $pris) {
+                RendezVous::create([
+                    'clinique_id' => $medecin->clinique_id,
+                    'patient_id' => Auth::id(),
+                    'medecin_id' => $medecin->id,
+                    'date_heure_debut' => $debut,
+                    'date_heure_fin' => $fin,
+                    'motif' => $data['motif'],
+                    'statut' => 'en_attente',
+                ]);
+            }
+
+            return $pris;
+        });
 
         if ($conflit) {
-            return back()->withErrors(['date_heure_debut' => 'Ce médecin a déjà un rendez-vous sur ce créneau horaire.'])->withInput();
+            return back()->withErrors(['date_heure_debut' => "Ce créneau n'est pas libre, pour ce médecin ou pour vous."])->withInput();
         }
-
-        RendezVous::create([
-            'clinique_id' => $medecin->clinique_id,
-            'patient_id' => Auth::id(),
-            'medecin_id' => $medecin->id,
-            'date_heure_debut' => $debut,
-            'date_heure_fin' => $fin,
-            'motif' => $data['motif'],
-            'statut' => 'en_attente',
-        ]);
 
         return redirect()->route('dashboard')->with('success', 'Rendez-vous enregistré avec succès !');
     }

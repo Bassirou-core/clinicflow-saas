@@ -12,6 +12,14 @@
                     · {{ $rdv->motif }}
                 </p>
 
+                @if($rdv->patient->allergies)
+                    <div class="alert alert-danger">
+                        <strong>Allergies :</strong> {{ $rdv->patient->allergies }}
+                        <div class="small">La vérification automatique ne couvre pas tous les médicaments.</div>
+                    </div>
+                @endif
+                <a href="{{ route('patient.show', $rdv->patient) }}" class="d-inline-block mb-3">Voir le carnet de santé</a>
+
                 <form action="{{ route('consultation.store', $rdv) }}" method="POST">
                     @csrf
                     <div class="row">
@@ -36,6 +44,12 @@
                         <label for="medicaments" class="form-label">Médicaments prescrits (un par ligne)</label>
                         <textarea id="medicaments" name="medicaments" rows="5" class="form-control">{{ old('medicaments') }}</textarea>
                     </div>
+                    @if(session('alerte_allergie'))
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="confirmer_allergie" name="confirmer_allergie" value="1">
+                            <label class="form-check-label text-danger fw-bold" for="confirmer_allergie">Je confirme cette prescription malgré l'allergie</label>
+                        </div>
+                    @endif
                     <button type="submit" class="btn btn-primary">Clôturer la consultation</button>
                     <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">Annuler</a>
                 </form>

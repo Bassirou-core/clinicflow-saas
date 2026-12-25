@@ -10,6 +10,8 @@ Application web multi-tenant : plusieurs cliniques partagent la plateforme, chac
 - Facture en FCFA créée à la clôture de la consultation
 - Encaissement : espèces, Wave, Orange Money, carte (le mode est enregistré, aucun paiement en ligne n'est déclenché)
 - Tableaux de bord selon le rôle
+- Carnet de santé du patient : allergies, groupe sanguin, historique
+- Alerte à la prescription pour les allergies (aide limitée, elle ne remplace pas le médecin)
 
 ## Rôles
 

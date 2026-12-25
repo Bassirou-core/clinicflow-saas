@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\RendezVous;
+use App\Support\Allergies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +28,14 @@ class ConsultationController extends Controller
             'poids' => 'nullable|numeric|min:0.5|max:500',
             'medicaments' => 'nullable|string|max:5000',
         ]);
+
+        $alertes = Allergies::detecter($rdv->patient->allergies, $data['medicaments'] ?? null);
+
+        if ($alertes && ! $request->boolean('confirmer_allergie')) {
+            return back()->withInput()->withErrors([
+                'medicaments' => 'ALERTE ALLERGIE : la prescription semble contenir un produit lié à « ' . implode(', ', $alertes) . ' ». Modifiez-la, ou cochez la confirmation.',
+            ])->with('alerte_allergie', true);
+        }
 
         DB::transaction(function () use ($rdv, $data) {
             // Verrou : évite deux clôtures du même rendez-vous (double clic)
