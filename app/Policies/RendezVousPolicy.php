@@ -34,6 +34,18 @@ class RendezVousPolicy
         return $user->gere($rdv) && $rdv->statut === 'confirme' && $rdv->date_heure_debut->isFuture();
     }
 
+    // Arrivée du patient : rendez-vous confirmé du jour
+    public function accueillir(User $user, RendezVous $rdv): bool
+    {
+        return $user->gere($rdv) && $rdv->statut === 'confirme'
+            && $rdv->date_heure_debut->isToday() && ! $rdv->arrive_le;
+    }
+
+    public function appeler(User $user, RendezVous $rdv): bool
+    {
+        return $user->gere($rdv) && $rdv->statut === 'confirme' && (bool) $rdv->arrive_le?->isToday();
+    }
+
     public function consulter(User $user, RendezVous $rdv): bool
     {
         return $user->role === 'medecin'

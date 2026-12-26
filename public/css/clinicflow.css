@@ -1,3 +1,7 @@
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url('../fonts/inter-400.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 500; font-display: swap; src: url('../fonts/inter-500.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url('../fonts/inter-600.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url('../fonts/inter-700.woff2') format('woff2'); }
 /* Thème ClinicFlow : SaaS bleu */
 :root { --cf-nuit: #0f172a; --cf-bleu: #2563eb; --cf-fond: #f1f5f9; }
 body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, system-ui, sans-serif; }
@@ -10,8 +14,14 @@ body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, sy
 .cf-lien { padding: 12px; border-radius: 10px; color: #cbd5e1; text-decoration: none; }
 .cf-lien:hover { background: #1e293b; color: #fff; }
 .cf-lien.actif { background: var(--cf-bleu); color: #fff; font-weight: 600; }
-.cf-compte { margin-top: 32px; padding: 16px 12px 0; border-top: 1px solid #334155; font-size: .85rem; }
-.cf-contenu { flex: 999 1 560px; min-width: 0; padding: 28px; }
+.cf-droite { flex: 999 1 560px; min-width: 0; }
+.cf-contenu { padding: 24px 28px; }
+.cf-marque { display: block; }
+
+/* Le menu et la barre du haut restent visibles quand on fait défiler */
+.cf-menu { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+.cf-barre-haut { position: sticky; top: 0; z-index: 1020; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 28px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+.cf-initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--cf-bleu); color: #fff; font-size: .8rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
 
 .cf-barre { height: 8px; background: #e2e8f0; border-radius: 4px; }
 .cf-barre > div { height: 8px; border-radius: 4px; }
@@ -23,10 +33,10 @@ body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, sy
 /* Téléphone : menu repliable et tableau des rendez-vous en fiches */
 @media (max-width: 767.98px) {
     .cf-app { display: block; }
-    .cf-menu { padding: 12px 16px; }
+    .cf-menu { padding: 12px 16px; height: auto; max-height: 100vh; z-index: 1030; }
+    .cf-barre-haut { position: static; padding: 8px 16px; }
     .cf-marque { padding-bottom: 0; }
     .cf-contenu { padding: 16px; }
-    .cf-compte { margin-top: 12px; }
     .cf-menu .collapse.show { display: flex; }
 
     .cf-empile thead { display: none; }
@@ -35,4 +45,8 @@ body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, sy
     .cf-empile td { border: 0; padding: 3px 0; box-shadow: none; }
     .cf-empile td[data-titre]::before { content: attr(data-titre) " : "; color: #64748b; font-size: .85rem; }
     .cf-empile td .d-flex { justify-content: flex-start !important; flex-wrap: wrap; margin-top: 6px; }
+}
+
+@media print {
+    .cf-menu, .cf-barre-haut, .cf-sans-impression, .alert { display: none !important; }
 }

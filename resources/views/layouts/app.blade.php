@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ClinicFlow SaaS - E-Santé</title>
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="{{ asset('css/clinicflow.css') }}">
 </head>
 <body>
@@ -13,13 +12,22 @@
     <div class="cf-app">
         <nav class="cf-menu" aria-label="Menu principal">
             <div class="d-flex justify-content-between align-items-center">
-                <div class="cf-marque">ClinicFlow</div>
+                <a href="{{ route('dashboard') }}" class="cf-marque text-decoration-none">ClinicFlow</a>
                 <button class="btn btn-outline-light btn-sm d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#cf-liens" aria-controls="cf-liens" aria-expanded="false">Menu</button>
             </div>
             <div class="collapse d-md-flex flex-column gap-1" id="cf-liens">
             <a href="{{ route('dashboard') }}" class="cf-lien {{ request()->routeIs('dashboard') ? 'actif' : '' }}">Tableau de bord</a>
             @if(in_array(Auth::user()->role, ['medecin', 'secretaire', 'admin_clinique']))
                 <a href="{{ route('agenda') }}" class="cf-lien {{ request()->routeIs('agenda') ? 'actif' : '' }}">Agenda</a>
+            @endif
+            @if(in_array(Auth::user()->role, ['medecin', 'secretaire', 'admin_clinique']))
+                <a href="{{ route('file.index') }}" class="cf-lien {{ request()->routeIs('file.*') ? 'actif' : '' }}">File d'attente</a>
+            @endif
+            @if(Auth::user()->role === 'patient')
+                <a href="{{ route('urgence.edit') }}" class="cf-lien {{ request()->routeIs('urgence.*') ? 'actif' : '' }}">Carte d'urgence</a>
+            @endif
+            @if(Auth::user()->role === 'admin_clinique')
+                <a href="{{ route('statistiques') }}" class="cf-lien {{ request()->routeIs('statistiques') ? 'actif' : '' }}">Statistiques</a>
             @endif
             @if(Auth::user()->role === 'medecin')
                 <a href="{{ route('patient.index') }}" class="cf-lien {{ request()->routeIs('patient.*') ? 'actif' : '' }}">Mes patients</a>
@@ -33,20 +41,10 @@
             @can('create', \App\Models\RendezVous::class)
                 <a href="{{ route('rdv.create') }}" class="cf-lien {{ request()->routeIs('rdv.create') ? 'actif' : '' }}">Nouveau rendez-vous</a>
             @endcan
-            <div class="cf-compte">
-                <div class="text-white">{{ Auth::user()->prenom }} {{ Auth::user()->nom }}</div>
-                <div class="mb-3">
-                    {{ ['super_admin' => 'Super admin', 'admin_clinique' => 'Admin de clinique', 'medecin' => 'Médecin', 'secretaire' => 'Secrétaire', 'patient' => 'Patient'][Auth::user()->role] }}
-                    @if(Auth::user()->clinique) · {{ Auth::user()->clinique->nom }} @endif
-                </div>
-                <a href="{{ route('motdepasse.edit') }}" class="d-block mb-2 link-light">Mot de passe</a>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
-                </form>
-            </div>
             </div>
         </nav>
+        <div class="cf-droite">
+        @include('layouts.barre')
         <main class="cf-contenu">
         @if(Auth::user()->clinique && Auth::user()->role !== 'patient' && ! Auth::user()->clinique->abonnementValide())
             <div class="alert alert-warning">L'essai ou l'abonnement de la clinique est terminé : les nouvelles réservations sont fermées.</div>
@@ -70,9 +68,10 @@
 
         @yield('content')
         </main>
+        </div>
     </div>
     @else
-    <nav class="navbar navbar-dark" style="background: var(--cf-nuit)">
+    <nav class="navbar navbar-dark sticky-top" style="background: var(--cf-nuit)">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ url('/') }}">ClinicFlow</a>
         </div>

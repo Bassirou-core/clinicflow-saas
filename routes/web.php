@@ -14,6 +14,9 @@ use App\Http\Controllers\MotDePasseController;
 use App\Http\Controllers\OrdonnanceController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\RendezVousController;
+use App\Http\Controllers\FileAttenteController;
+use App\Http\Controllers\StatistiqueController;
+use App\Http\Controllers\UrgenceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn() => auth()->check() ? redirect()->route('dashboard') : view('accueil'))->name('accueil');
@@ -36,10 +39,21 @@ Route::middleware('guest')->group(function () {
 // Publique : la pharmacie signale qu'elle a servi l'ordonnance
 Route::post('/ordonnance/verifier/{code_verification}/servie', [OrdonnanceController::class, 'servir'])->middleware('throttle:5,1')->name('ordonnance.servir');
 
+// Publiques, protégées par une adresse secrète
+Route::get('/salle/{jeton}', [FileAttenteController::class, 'salle'])->middleware('throttle:60,1')->name('salle');
+Route::get('/urgence/{jeton}', [UrgenceController::class, 'voir'])->middleware('throttle:30,1')->name('urgence.voir');
+
 // Publique : vérification d'une ordonnance via son QR code
 Route::get('/ordonnance/verifier/{code_verification}', [OrdonnanceController::class, 'verifier'])->name('ordonnance.verifier');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/file-attente', [FileAttenteController::class, 'index'])->name('file.index');
+    Route::post('/rendez-vous/{rdv}/arrivee', [FileAttenteController::class, 'arriver'])->name('file.arriver');
+    Route::post('/rendez-vous/{rdv}/appel', [FileAttenteController::class, 'appeler'])->name('file.appeler');
+    Route::get('/carte-urgence', [UrgenceController::class, 'edit'])->name('urgence.edit');
+    Route::post('/carte-urgence', [UrgenceController::class, 'activer'])->name('urgence.activer');
+    Route::delete('/carte-urgence', [UrgenceController::class, 'desactiver'])->name('urgence.desactiver');
+    Route::get('/statistiques', [StatistiqueController::class, 'index'])->name('statistiques');
     Route::get('/mot-de-passe', [MotDePasseController::class, 'edit'])->name('motdepasse.edit');
     Route::patch('/mot-de-passe', [MotDePasseController::class, 'update'])->middleware('throttle:5,1')->name('motdepasse.update');
     Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda');

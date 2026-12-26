@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Clinique extends Model
 {
     protected $fillable = ['nom', 'adresse', 'ville', 'telephone', 'email', 'statut_abonnement', 'essai_fin', 'abonnement_fin',
-        'heure_ouverture', 'heure_fermeture', 'jours_ouverture'];
+        'heure_ouverture', 'heure_fermeture', 'jours_ouverture', 'jeton_salle'];
 
     protected $attributes = ['heure_ouverture' => '08:00', 'heure_fermeture' => '18:00', 'jours_ouverture' => '1,2,3,4,5,6'];
 

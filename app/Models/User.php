@@ -14,6 +14,7 @@ class User extends Authenticatable
         'password', 'role', 'actif', 'numero_ordre', 'tarif_consultation',
         'bio', 'date_naissance', 'sexe', 'groupe_sanguin', 'adresse',
         'allergies', 'matricule', 'poste',
+        'urgence_jeton', 'urgence_contact_nom', 'urgence_contact_telephone',
     ];
 
     protected $hidden = ['password', 'remember_token'];

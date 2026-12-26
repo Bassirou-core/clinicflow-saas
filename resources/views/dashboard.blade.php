@@ -11,6 +11,22 @@
     @endif
 </div>
 
+@if($ticket)
+    <div class="card shadow-sm mb-4 border-start border-primary border-4" id="ticket">
+        <div class="card-body">
+            <div class="text-muted small">Votre numéro aujourd'hui</div>
+            <div class="display-5 fw-bold text-primary">{{ $ticket['rdv']->numero_ticket }}</div>
+            @if($ticket['rdv']->appele_le)
+                <div class="fw-bold text-success">C'est votre tour.</div>
+            @else
+                <div>{{ $ticket['avant'] }} personne(s) avant vous.</div>
+            @endif
+            <div class="small text-muted">Mise à jour toutes les 20 secondes.</div>
+        </div>
+    </div>
+    <script>setTimeout(() => location.reload(), 20000);</script>
+@endif
+
 @if($demarrage)
     <div class="card shadow-sm mb-4">
         <div class="card-body">
@@ -151,7 +167,7 @@
                     <tr>
                         <td class="text-nowrap" data-titre="Date">{{ $rdv->date_heure_debut->format('d/m/Y H:i') }}</td>
                         <td data-titre="Patient">
-                            @if($user->role === 'medecin' && $rdv->patient && $user->can('voirCarnet', $rdv->patient))
+                            @if($user->role === 'medecin' && $rdv->patient && $suivis->has($rdv->patient_id))
                                 <a href="{{ route('patient.show', $rdv->patient) }}">{{ $rdv->patient->prenom }} {{ $rdv->patient->nom }}</a>
                             @else
                                 {{ $rdv->patient?->prenom }} {{ $rdv->patient?->nom }}
@@ -182,6 +198,12 @@
                             @if($rdv->consultation?->ordonnance && $user->can('telecharger', $rdv->consultation->ordonnance))
                                 <a href="{{ route('ordonnance.pdf', $rdv->consultation->ordonnance) }}" class="btn btn-outline-primary btn-sm">Ordonnance PDF</a>
                             @endif
+                            @can('accueillir', $rdv)
+                                <form action="{{ route('file.arriver', $rdv) }}" method="POST" class="m-0">
+                                    @csrf
+                                    <button class="btn btn-dark btn-sm">Arrivé</button>
+                                </form>
+                            @endcan
                             @can('rappeler', $rdv)
                                 @if(\App\Support\Whatsapp::numero($rdv->patient?->telephone))
                                     <form action="{{ route('rdv.rappel', $rdv) }}" method="POST" target="_blank" class="m-0">
@@ -222,5 +244,8 @@
             </tbody>
         </table>
     </div>
+    @if($liste->hasPages())
+        <div class="card-footer bg-white">{{ $liste->links('pagination::bootstrap-5') }}</div>
+    @endif
 </div>
 @endsection

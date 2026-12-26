@@ -7,6 +7,7 @@ use App\Models\PaiementAbonnement;
 use App\Models\RendezVous;
 use App\Models\User;
 use App\Support\Recherche;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -60,6 +61,26 @@ class DashboardController extends Controller
             ];
         }
 
-        return view('dashboard', compact('user', 'cliniques', 'rendezVous', 'liste', 'demarrage'));
+        // 20 rendez-vous par page : la page reste rapide quand l'historique grandit
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $liste = new LengthAwarePaginator($liste->forPage($page, 20)->values(), $liste->count(), 20, $page,
+            ['path' => request()->url(), 'query' => request()->query()]);
+
+        // Patients suivis par ce médecin, calculés en une fois
+        $suivis = $rendezVous->where('statut', '!=', 'annule')->pluck('patient_id')->flip();
+
+        // Position du patient dans la file du jour
+        $ticket = null;
+
+        if ($user->role === 'patient') {
+            $rdv = $rendezVous->first(fn ($r) => $r->statut === 'confirme' && $r->arrive_le?->isToday());
+            $ticket = $rdv ? [
+                'rdv' => $rdv,
+                'avant' => RendezVous::enAttenteAujourdhui($rdv->clinique_id)->where('medecin_id', $rdv->medecin_id)
+                    ->whereNull('appele_le')->where('numero_ticket', '<', $rdv->numero_ticket)->count(),
+            ] : null;
+        }
+
+        return view('dashboard', compact('user', 'cliniques', 'rendezVous', 'liste', 'demarrage', 'suivis', 'ticket'));
     }
 }
