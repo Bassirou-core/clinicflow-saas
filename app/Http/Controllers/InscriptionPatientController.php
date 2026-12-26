@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\Nom;
 use App\Models\User;
 use App\Support\Whatsapp;
 use Illuminate\Http\Request;
@@ -17,8 +18,8 @@ class InscriptionPatientController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'prenom' => 'required|string|max:100',
-            'nom' => 'required|string|max:100',
+            'prenom' => ['required', 'string', 'max:100', new Nom],
+            'nom' => ['required', 'string', 'max:100', new Nom],
             'email' => 'required|email|max:255|unique:users,email',
             // Le numéro sert aux rappels : il doit être utilisable sur WhatsApp
             'telephone' => ['required', 'string', 'max:30', function ($champ, $valeur, $echec) {
@@ -26,7 +27,7 @@ class InscriptionPatientController extends Controller
                     $echec('Le numéro de téléphone est invalide. Exemple : 77 123 45 67.');
                 }
             }],
-            'date_naissance' => 'nullable|date|before:today',
+            'date_naissance' => 'nullable|date|before:today|after:1900-01-01',
             'sexe' => 'nullable|in:M,F',
             'password' => 'required|string|min:8|confirmed',
         ]);

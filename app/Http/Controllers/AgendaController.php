@@ -41,8 +41,8 @@ class AgendaController extends Controller
         abort_unless($user->role === 'admin_clinique' && $user->clinique, 403);
 
         $data = $request->validate([
-            'heure_ouverture' => ['required', 'date_format:H:i'],
-            'heure_fermeture' => ['required', 'date_format:H:i', 'after:heure_ouverture'],
+            'heure_ouverture' => ['required', 'date_format:H:i', 'regex:/:(00|30)$/'],
+            'heure_fermeture' => ['required', 'date_format:H:i', 'regex:/:(00|30)$/', 'after:heure_ouverture'],
             'jours' => ['required', 'array'],
             'jours.*' => ['integer', 'between:1,7'],
         ]);

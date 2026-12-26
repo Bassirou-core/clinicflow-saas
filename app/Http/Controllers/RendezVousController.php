@@ -35,7 +35,7 @@ class RendezVousController extends Controller
 
         $data = $request->validate([
             'medecin_id' => 'required|exists:users,id',
-            'date_heure_debut' => 'required|date|after:now',
+            'date_heure_debut' => ['required', 'date', 'after:now', 'before_or_equal:' . Agenda::dernierJour()->toDateTimeString()],
             'motif' => 'required|string|max:255',
         ]);
 
@@ -49,7 +49,22 @@ class RendezVousController extends Controller
             return back()->withErrors(['date_heure_debut' => "Cette heure n'est pas un créneau d'ouverture de la clinique."])->withInput();
         }
 
-        $conflit = DB::transaction(function () use ($medecin, $debut, $fin, $data) {
+        $refus = DB::transaction(function () use ($medecin, $debut, $fin, $data) {
+            // Verrou sur le patient : la limite tient même avec deux onglets
+            User::whereKey(Auth::id())->lockForUpdate()->first();
+
+            $aVenir = RendezVous::where('patient_id', Auth::id())
+                ->whereIn('statut', ['en_attente', 'confirme'])
+                ->where('date_heure_debut', '>', now());
+
+            if ((clone $aVenir)->count() >= config('clinicflow.reservation_max_en_cours')) {
+                return 'Vous avez déjà ' . config('clinicflow.reservation_max_en_cours') . " rendez-vous à venir. Annulez-en un pour en prendre un autre.";
+            }
+
+            if ((clone $aVenir)->where('medecin_id', $medecin->id)->whereDate('date_heure_debut', $debut)->exists()) {
+                return 'Vous avez déjà un rendez-vous avec ce médecin ce jour-là.';
+            }
+
             // Verrou sur le médecin : deux réservations simultanées passent l'une après l'autre
             User::whereKey($medecin->id)->lockForUpdate()->first();
 
@@ -72,11 +87,11 @@ class RendezVousController extends Controller
                 ]);
             }
 
-            return $pris;
+            return $pris ? "Ce créneau n'est pas libre, pour ce médecin ou pour vous." : null;
         });
 
-        if ($conflit) {
-            return back()->withErrors(['date_heure_debut' => "Ce créneau n'est pas libre, pour ce médecin ou pour vous."])->withInput();
+        if ($refus) {
+            return back()->withErrors(['date_heure_debut' => $refus])->withInput();
         }
 
         return redirect()->route('dashboard')->with('success', 'Rendez-vous enregistré avec succès !');
@@ -123,6 +138,10 @@ class RendezVousController extends Controller
 
         // « termine » passe uniquement par l'enregistrement d'une consultation
         $data = $request->validate(['statut' => 'required|in:confirme,annule']);
+
+        if ($data['statut'] === 'confirme' && $rdv->date_heure_debut->copy()->endOfDay()->isPast()) {
+            return back()->withErrors(['statut' => 'La date de ce rendez-vous est passée : il ne peut plus être confirmé.']);
+        }
         if ($data['statut'] === 'annule') {
             $data['motif_annulation'] = $rdv->patient_id == Auth::id() ? 'Annulé par le patient' : 'Annulé par la clinique';
         }

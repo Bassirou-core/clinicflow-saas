@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\Nom;
+use App\Rules\Telephone;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,8 +26,8 @@ class UrgenceController extends Controller
         $patient = $this->patient();
 
         $data = $request->validate([
-            'urgence_contact_nom' => 'nullable|string|max:100',
-            'urgence_contact_telephone' => 'nullable|string|max:30',
+            'urgence_contact_nom' => ['nullable', 'string', 'max:100', new Nom],
+            'urgence_contact_telephone' => ['nullable', 'string', 'max:30', new Telephone],
             'accord' => 'accepted',
         ]);
         unset($data['accord']);

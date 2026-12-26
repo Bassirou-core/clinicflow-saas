@@ -12,7 +12,7 @@
             <div class="col-md-6"><label class="form-label" for="nom">Nom</label><input class="form-control" id="nom" name="nom" value="{{ old('nom') }}" required autocomplete="family-name"></div>
             <div class="col-md-6"><label class="form-label" for="telephone">Téléphone (WhatsApp)</label><input class="form-control" type="tel" id="telephone" name="telephone" value="{{ old('telephone') }}" placeholder="77 123 45 67" required autocomplete="tel"></div>
             <div class="col-md-6"><label class="form-label" for="email">Adresse e-mail</label><input class="form-control" type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email"></div>
-            <div class="col-md-6"><label class="form-label" for="date_naissance">Date de naissance</label><input class="form-control" type="date" id="date_naissance" name="date_naissance" value="{{ old('date_naissance') }}"></div>
+            <div class="col-md-6"><label class="form-label" for="date_naissance">Date de naissance</label><input class="form-control" type="date" min="1900-01-02" max="{{ today()->subDay()->format('Y-m-d') }}" id="date_naissance" name="date_naissance" value="{{ old('date_naissance') }}"></div>
             <div class="col-md-6">
                 <label class="form-label" for="sexe">Sexe</label>
                 <select class="form-select" id="sexe" name="sexe">

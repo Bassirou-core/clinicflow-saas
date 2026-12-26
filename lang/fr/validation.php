@@ -17,6 +17,9 @@ return [
     'current_password' => 'Le mot de passe actuel est incorrect.',
     'different' => 'Le nouveau mot de passe doit être différent de l’actuel.',
     'before' => 'Le champ :attribute doit être dans le passé.',
+    'before_or_equal' => 'La date choisie pour :attribute est trop lointaine.',
+    'regex' => 'Le format du champ :attribute est invalide.',
+    'integer' => 'Le champ :attribute doit être un nombre entier.',
     'max' => [
         'string' => 'Le champ :attribute ne doit pas dépasser :max caractères.',
         'numeric' => 'Le champ :attribute ne doit pas dépasser :max.',

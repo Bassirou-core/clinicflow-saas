@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\Nom;
+use App\Rules\Telephone;
 use App\Models\Clinique;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -21,10 +23,10 @@ class InscriptionCliniqueController extends Controller
             'clinique_nom' => 'required|string|max:255',
             'adresse' => 'required|string|max:255',
             'ville' => 'required|string|max:100',
-            'clinique_telephone' => 'required|string|max:30',
+            'clinique_telephone' => ['required', 'string', 'max:30', new Telephone],
             'clinique_email' => 'required|email|max:255|unique:cliniques,email',
-            'prenom' => 'required|string|max:100',
-            'nom' => 'required|string|max:100',
+            'prenom' => ['required', 'string', 'max:100', new Nom],
+            'nom' => ['required', 'string', 'max:100', new Nom],
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
         ]);

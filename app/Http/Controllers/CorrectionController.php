@@ -32,7 +32,7 @@ class CorrectionController extends Controller
         $data = $request->validate([
             'diagnostic' => 'required|string|max:5000',
             'observations' => 'nullable|string|max:5000',
-            'tension' => 'nullable|string|max:20',
+            'tension' => ['nullable', 'string', 'regex:/^\d{1,3}([.,]\d)?\s*\/\s*\d{1,3}([.,]\d)?$/'],
             'poids' => 'nullable|numeric|min:0.5|max:500',
             'medicaments' => 'nullable|string|max:5000',
             'motif' => 'required|string|max:255',

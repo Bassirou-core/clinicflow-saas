@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\Nom;
+use App\Rules\Telephone;
 use App\Models\Specialite;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -38,13 +40,13 @@ class EquipeController extends Controller
 
         $data = $request->validate([
             'role' => 'required|in:medecin,secretaire',
-            'prenom' => 'required|string|max:100',
-            'nom' => 'required|string|max:100',
+            'prenom' => ['required', 'string', 'max:100', new Nom],
+            'nom' => ['required', 'string', 'max:100', new Nom],
             'email' => 'required|email|max:255|unique:users,email',
-            'telephone' => 'nullable|string|max:30',
+            'telephone' => ['nullable', 'string', 'max:30', new Telephone],
             'password' => 'required|string|min:8',
             'specialite_id' => 'required_if:role,medecin|nullable|exists:specialites,id',
-            'tarif_consultation' => 'required_if:role,medecin|nullable|numeric|min:0|max:1000000',
+            'tarif_consultation' => 'required_if:role,medecin|nullable|integer|min:500|max:1000000',
             'numero_ordre' => 'nullable|string|max:50',
         ]);
 

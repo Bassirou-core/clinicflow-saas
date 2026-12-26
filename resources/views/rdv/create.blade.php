@@ -25,7 +25,7 @@
                     </div>
                     <div class="col-md-3">
                         <label for="jour" class="form-label">Jour</label>
-                        <input type="date" id="jour" name="jour" class="form-control" min="{{ today()->format('Y-m-d') }}" value="{{ $jour?->format('Y-m-d') }}" required>
+                        <input type="date" id="jour" name="jour" class="form-control" min="{{ today()->format('Y-m-d') }}" max="{{ \App\Support\Agenda::dernierJour()->format('Y-m-d') }}" value="{{ $jour?->format('Y-m-d') }}" required>
                     </div>
                     <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-primary w-100">Voir</button></div>
                 </form>

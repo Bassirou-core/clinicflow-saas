@@ -83,7 +83,7 @@ class CarnetTest extends TestCase
         $this->actingAs($this->patient);
         $this->post(route('rdv.store'), $demande($this->medecin, '09:45'))->assertSessionHasErrors('date_heure_debut');
         $this->post(route('rdv.store'), $demande($fatou, '10:00'))->assertSessionHasErrors('date_heure_debut');
-        $this->post(route('rdv.store'), $demande($this->medecin, '10:30'))->assertSessionHasNoErrors();
+        $this->post(route('rdv.store'), $demande($fatou, '10:30'))->assertSessionHasNoErrors();
         $this->assertSame(2, RendezVous::count());
     }
 }

@@ -56,8 +56,8 @@
     @csrf @method('PATCH')
     <div class="card-body row g-3 align-items-end">
         <h6 class="fw-bold mb-0">Horaires d'ouverture</h6>
-        <div class="col-6 col-md-3"><label class="form-label" for="heure_ouverture">Ouverture</label><input type="time" class="form-control" id="heure_ouverture" name="heure_ouverture" value="{{ old('heure_ouverture', $clinique->heure_ouverture) }}" required></div>
-        <div class="col-6 col-md-3"><label class="form-label" for="heure_fermeture">Fermeture</label><input type="time" class="form-control" id="heure_fermeture" name="heure_fermeture" value="{{ old('heure_fermeture', $clinique->heure_fermeture) }}" required></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="heure_ouverture">Ouverture</label><input type="time" step="1800" class="form-control" id="heure_ouverture" name="heure_ouverture" value="{{ old('heure_ouverture', $clinique->heure_ouverture) }}" required></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="heure_fermeture">Fermeture</label><input type="time" step="1800" class="form-control" id="heure_fermeture" name="heure_fermeture" value="{{ old('heure_fermeture', $clinique->heure_fermeture) }}" required></div>
         <div class="col-12">
             @foreach(\App\Support\Agenda::JOURS as $numeroJour => $nomJour)
                 <div class="form-check form-check-inline">
@@ -95,7 +95,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-4 champ-medecin"><label class="form-label" for="tarif_consultation">Tarif de consultation (FCFA)</label><input class="form-control" type="number" min="0" id="tarif_consultation" name="tarif_consultation" value="{{ old('tarif_consultation') }}"></div>
+        <div class="col-md-4 champ-medecin"><label class="form-label" for="tarif_consultation">Tarif de consultation (FCFA)</label><input class="form-control" type="number" min="500" max="1000000" step="1" id="tarif_consultation" name="tarif_consultation" value="{{ old('tarif_consultation') }}"></div>
         <div class="col-md-4 champ-medecin"><label class="form-label" for="numero_ordre">Numéro d'ordre</label><input class="form-control" id="numero_ordre" name="numero_ordre" value="{{ old('numero_ordre') }}"></div>
 
         <div class="col-12"><button class="btn btn-primary">Ajouter</button></div>
