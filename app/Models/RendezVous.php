@@ -16,11 +16,13 @@ class RendezVous extends Model
         'date_heure_fin',
         'motif',
         'statut',
+        'rappel_le',
     ];
 
     protected $casts = [
         'date_heure_debut' => 'datetime',
         'date_heure_fin' => 'datetime',
+        'rappel_le' => 'datetime',
     ];
 
     public function clinique()

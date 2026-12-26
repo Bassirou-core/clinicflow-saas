@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/rendez-vous/nouveau', [RendezVousController::class, 'create'])->name('rdv.create');
     Route::post('/rendez-vous', [RendezVousController::class, 'store'])->name('rdv.store');
     Route::patch('/rendez-vous/{rdv}/statut', [RendezVousController::class, 'updateStatut'])->name('rdv.statut');
+    Route::post('/rendez-vous/{rdv}/rappel', [RendezVousController::class, 'rappel'])->name('rdv.rappel');
     Route::get('/rendez-vous/{rdv}/consultation', [ConsultationController::class, 'create'])->name('consultation.create');
     Route::post('/rendez-vous/{rdv}/consultation', [ConsultationController::class, 'store'])->name('consultation.store');
 });

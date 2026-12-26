@@ -19,6 +19,12 @@ class RendezVousPolicy
         return $user->gere($rdv) && in_array($rdv->statut, ['en_attente', 'confirme']);
     }
 
+    // Rappel : rendez-vous confirmé et à venir
+    public function rappeler(User $user, RendezVous $rdv): bool
+    {
+        return $user->gere($rdv) && $rdv->statut === 'confirme' && $rdv->date_heure_debut->isFuture();
+    }
+
     public function consulter(User $user, RendezVous $rdv): bool
     {
         return $user->role === 'medecin'

@@ -143,6 +143,18 @@
                             @if($rdv->consultation?->ordonnance && $user->can('telecharger', $rdv->consultation->ordonnance))
                                 <a href="{{ route('ordonnance.pdf', $rdv->consultation->ordonnance) }}" class="btn btn-outline-primary btn-sm">Ordonnance PDF</a>
                             @endif
+                            @can('rappeler', $rdv)
+                                @if(\App\Support\Whatsapp::numero($rdv->patient?->telephone))
+                                    <form action="{{ route('rdv.rappel', $rdv) }}" method="POST" target="_blank" class="m-0">
+                                        @csrf
+                                        <button class="btn btn-outline-success btn-sm" @if($rdv->rappel_le) title="Rappel préparé le {{ $rdv->rappel_le->format('d/m/Y à H:i') }}" @endif>
+                                            {{ $rdv->rappel_le ? 'Rappeler à nouveau' : 'Rappel WhatsApp' }}
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="small text-muted align-self-center">Numéro manquant</span>
+                                @endif
+                            @endcan
                             @can('consulter', $rdv)
                                 <a href="{{ route('consultation.create', $rdv) }}" class="btn btn-primary btn-sm">Consulter</a>
                             @endcan

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Clinique;
 use App\Models\RendezVous;
 use App\Models\User;
+use App\Support\Whatsapp;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -67,6 +68,33 @@ class RendezVousController extends Controller
         }
 
         return redirect()->route('dashboard')->with('success', 'Rendez-vous enregistré avec succès !');
+    }
+
+    // Ouvre WhatsApp avec le message prêt ; l'envoi reste fait à la main
+    public function rappel(RendezVous $rdv)
+    {
+        Gate::authorize('rappeler', $rdv);
+
+        $numero = Whatsapp::numero($rdv->patient->telephone);
+
+        if (! $numero) {
+            return back()->withErrors(['rappel' => "Le numéro du patient est absent ou invalide."]);
+        }
+
+        // Le motif n'est pas envoyé : c'est une information médicale
+        $message = sprintf(
+            "Bonjour %s, rappel de votre rendez-vous à %s le %s à %s avec %s %s. Merci de nous prévenir en cas d'empêchement.",
+            $rdv->patient->prenom,
+            $rdv->clinique->nom,
+            $rdv->date_heure_debut->format('d/m/Y'),
+            $rdv->date_heure_debut->format('H:i'),
+            $rdv->medecin->prenom,
+            $rdv->medecin->nom,
+        );
+
+        $rdv->update(['rappel_le' => now()]);
+
+        return redirect()->away("https://wa.me/{$numero}?text=" . rawurlencode($message));
     }
 
     // Médecins actifs dont la clinique est en essai ou abonnée
