@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccesCarnet;
 use App\Models\RendezVous;
 use App\Support\Allergies;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ class ConsultationController extends Controller
     public function create(RendezVous $rdv)
     {
         Gate::authorize('consulter', $rdv);
+        AccesCarnet::noter($rdv->patient_id, 'Consultation ouverte');
 
         return view('consultation.create', ['rdv' => $rdv->load('patient')]);
     }

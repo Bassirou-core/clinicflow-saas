@@ -11,6 +11,24 @@
     @endif
 </div>
 
+@if($demarrage)
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h6 fw-bold">Pour démarrer votre clinique</h2>
+            <ol class="mb-0">
+                @foreach($demarrage as [$etape, $faite, $lien])
+                    <li class="py-1">
+                        @if($faite) <span class="text-success">✓ {{ $etape }}</span>
+                        @elseif($lien) <a href="{{ $lien }}">{{ $etape }}</a>
+                        @else {{ $etape }} : partagez l'adresse de l'application à vos patients
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+    </div>
+@endif
+
 @php
     $factures = $rendezVous->pluck('consultation.facture')->filter();
     $impayees = $factures->where('statut_paiement', 'impayee');
@@ -97,9 +115,27 @@
     </div>
 @endif
 
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-12 col-md-6"><input type="search" name="q" class="form-control" value="{{ request('q') }}" placeholder="Rechercher un patient, un médecin, un motif" aria-label="Rechercher"></div>
+    <div class="col-8 col-md-3">
+        <select name="statut" class="form-select" aria-label="Statut">
+            <option value="">Tous les statuts</option>
+            @foreach(['en_attente' => 'En attente', 'confirme' => 'Confirmé', 'termine' => 'Terminé', 'annule' => 'Annulé'] as $valeur => $nom)
+                <option value="{{ $valeur }}" @selected(request('statut') === $valeur)>{{ $nom }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-4 col-md-3 d-flex gap-2">
+        <button class="btn btn-primary">Filtrer</button>
+        @if(request('q') || request('statut'))
+            <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">Effacer</a>
+        @endif
+    </div>
+</form>
+
 <div class="card shadow-sm border-0">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 cf-empile">
             <thead>
                 <tr>
                     <th>Date</th>
@@ -111,18 +147,18 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($rendezVous as $rdv)
+                @forelse($liste as $rdv)
                     <tr>
-                        <td class="text-nowrap">{{ $rdv->date_heure_debut->format('d/m/Y H:i') }}</td>
-                        <td>
+                        <td class="text-nowrap" data-titre="Date">{{ $rdv->date_heure_debut->format('d/m/Y H:i') }}</td>
+                        <td data-titre="Patient">
                             @if($user->role === 'medecin' && $rdv->patient && $user->can('voirCarnet', $rdv->patient))
                                 <a href="{{ route('patient.show', $rdv->patient) }}">{{ $rdv->patient->prenom }} {{ $rdv->patient->nom }}</a>
                             @else
                                 {{ $rdv->patient?->prenom }} {{ $rdv->patient?->nom }}
                             @endif
                         </td>
-                        <td>{{ $rdv->medecin?->prenom }} {{ $rdv->medecin?->nom }}</td>
-                        <td>{{ $rdv->motif }}</td>
+                        <td data-titre="Médecin">{{ $rdv->medecin?->prenom }} {{ $rdv->medecin?->nom }}</td>
+                        <td data-titre="Motif">{{ $rdv->motif }}</td>
                         <td>
                             @php([$libelle, $couleur] = [
                                 'en_attente' => ['En attente', 'warning'],
@@ -181,7 +217,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">Aucun rendez-vous.</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4">{{ $rendezVous->isEmpty() ? 'Aucun rendez-vous.' : 'Aucun résultat pour cette recherche.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccesCarnet;
 use App\Models\Consultation;
 use App\Models\User;
+use App\Support\Recherche;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -18,7 +20,8 @@ class PatientController extends Controller
         $patients = User::where('role', 'patient')
             ->whereHas('rendezVousPatient', fn ($q) => $q->where('medecin_id', Auth::id())->where('statut', '!=', 'annule'))
             ->orderBy('nom')
-            ->get();
+            ->get()
+            ->filter(fn ($p) => Recherche::correspond("{$p->prenom} {$p->nom} {$p->telephone}", request()->string('q')));
 
         return view('patient.index', compact('patients'));
     }
@@ -27,6 +30,7 @@ class PatientController extends Controller
     {
         Gate::authorize('voirCarnet', $patient);
         $user = Auth::user();
+        AccesCarnet::noter($patient->id, 'Carnet consulté');
 
         // Un médecin ne voit que les consultations de sa clinique
         $consultations = Consultation::with(['rendezVous.medecin', 'rendezVous.clinique', 'ordonnance.consultation.rendezVous'])
@@ -37,7 +41,12 @@ class PatientController extends Controller
             ->latest('date_consultation')
             ->get();
 
-        return view('patient.show', compact('patient', 'consultations'));
+        // Seul le patient voit qui a ouvert son dossier
+        $acces = $user->id === $patient->id
+            ? AccesCarnet::with('auteur.clinique')->where('patient_id', $patient->id)->latest('id')->limit(20)->get()
+            : collect();
+
+        return view('patient.show', compact('patient', 'consultations', 'acces'));
     }
 
     public function update(Request $request, User $patient)

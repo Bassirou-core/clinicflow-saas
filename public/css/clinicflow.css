@@ -19,3 +19,20 @@ body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, sy
 .cf-sombre { background: var(--cf-nuit); color: #fff; min-height: 100vh; }
 .cf-sombre .cf-bloc { background: #1e293b; border-radius: 14px; padding: 24px; height: 100%; color: #cbd5e1; }
 .cf-sombre h2 { color: #fff; font-size: 1.1rem; }
+
+/* Téléphone : menu repliable et tableau des rendez-vous en fiches */
+@media (max-width: 767.98px) {
+    .cf-app { display: block; }
+    .cf-menu { padding: 12px 16px; }
+    .cf-marque { padding-bottom: 0; }
+    .cf-contenu { padding: 16px; }
+    .cf-compte { margin-top: 12px; }
+    .cf-menu .collapse.show { display: flex; }
+
+    .cf-empile thead { display: none; }
+    .cf-empile, .cf-empile tbody, .cf-empile tr, .cf-empile td { display: block; width: 100%; }
+    .cf-empile tr { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+    .cf-empile td { border: 0; padding: 3px 0; box-shadow: none; }
+    .cf-empile td[data-titre]::before { content: attr(data-titre) " : "; color: #64748b; font-size: .85rem; }
+    .cf-empile td .d-flex { justify-content: flex-start !important; flex-wrap: wrap; margin-top: 6px; }
+}

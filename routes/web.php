@@ -9,6 +9,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EquipeController;
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\InscriptionCliniqueController;
+use App\Http\Controllers\InscriptionPatientController;
+use App\Http\Controllers\MotDePasseController;
 use App\Http\Controllers\OrdonnanceController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\RendezVousController;
@@ -21,14 +23,25 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('guest')->group(function () {
+    Route::get('/inscription', [InscriptionPatientController::class, 'create'])->name('patient.inscription');
+    Route::post('/inscription', [InscriptionPatientController::class, 'store'])->middleware('throttle:5,1')->name('patient.inscription.store');
+    Route::get('/mot-de-passe-oublie', [MotDePasseController::class, 'demande'])->name('password.request');
+    Route::post('/mot-de-passe-oublie', [MotDePasseController::class, 'envoyer'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/reinitialiser/{token}', [MotDePasseController::class, 'formulaire'])->name('password.reset');
+    Route::post('/reinitialiser', [MotDePasseController::class, 'reinitialiser'])->middleware('throttle:5,1')->name('password.update');
     Route::get('/inscription-clinique', [InscriptionCliniqueController::class, 'create'])->name('clinique.inscription');
     Route::post('/inscription-clinique', [InscriptionCliniqueController::class, 'store'])->middleware('throttle:5,1')->name('clinique.inscription.store');
 });
+
+// Publique : la pharmacie signale qu'elle a servi l'ordonnance
+Route::post('/ordonnance/verifier/{code_verification}/servie', [OrdonnanceController::class, 'servir'])->middleware('throttle:5,1')->name('ordonnance.servir');
 
 // Publique : vérification d'une ordonnance via son QR code
 Route::get('/ordonnance/verifier/{code_verification}', [OrdonnanceController::class, 'verifier'])->name('ordonnance.verifier');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/mot-de-passe', [MotDePasseController::class, 'edit'])->name('motdepasse.edit');
+    Route::patch('/mot-de-passe', [MotDePasseController::class, 'update'])->middleware('throttle:5,1')->name('motdepasse.update');
     Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda');
     Route::patch('/agenda/horaires', [AgendaController::class, 'horaires'])->name('agenda.horaires');
     Route::get('/consultations/{consultation}/correction', [CorrectionController::class, 'edit'])->name('consultation.edit');

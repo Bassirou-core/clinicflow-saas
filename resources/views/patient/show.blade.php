@@ -38,6 +38,17 @@
     </div>
 </div>
 
+@if($acces->isNotEmpty())
+    <details class="card shadow-sm mb-4">
+        <summary class="card-body fw-bold">Qui a consulté mon dossier</summary>
+        <div class="card-body pt-0 small">
+            @foreach($acces as $trace)
+                <div class="border-top py-1">{{ $trace->created_at->format('d/m/Y à H:i') }} · {{ $trace->auteur->prenom }} {{ $trace->auteur->nom }}@if($trace->auteur->clinique) ({{ $trace->auteur->clinique->nom }})@endif · {{ $trace->action }}</div>
+            @endforeach
+        </div>
+    </details>
+@endif
+
 <h2 class="h6 fw-bold">Historique des consultations</h2>
 @forelse($consultations as $consultation)
     <div class="card shadow-sm mb-3">

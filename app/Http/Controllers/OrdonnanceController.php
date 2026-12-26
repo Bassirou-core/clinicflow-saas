@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccesCarnet;
 use App\Models\Correction;
 use App\Models\Ordonnance;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -23,12 +25,24 @@ class OrdonnanceController extends Controller
         $rdv = $ordonnance->consultation->rendezVous;
 
         Gate::authorize('telecharger', $ordonnance);
+        AccesCarnet::noter($rdv->patient_id, 'Ordonnance téléchargée');
 
         $url = route('ordonnance.verifier', $ordonnance->code_verification);
         $qr = base64_encode((string) QrCode::format('svg')->size(130)->margin(0)->generate($url));
 
         return Pdf::loadView('ordonnance.pdf', compact('ordonnance', 'rdv', 'qr', 'url'))
             ->download("ordonnance-{$ordonnance->id}.pdf");
+    }
+
+    // Déclaration de la pharmacie : enregistrée une seule fois
+    public function servir(Request $request, string $code)
+    {
+        $data = $request->validate(['pharmacie' => 'required|string|max:100']);
+
+        Ordonnance::where('code_verification', $code)->whereNull('servie_le')
+            ->update(['servie_le' => now(), 'servie_par' => $data['pharmacie']]);
+
+        return redirect()->route('ordonnance.verifier', $code);
     }
 
     // Page publique ouverte par le QR code

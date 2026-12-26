@@ -12,7 +12,11 @@
     @auth
     <div class="cf-app">
         <nav class="cf-menu" aria-label="Menu principal">
-            <div class="cf-marque">ClinicFlow</div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="cf-marque">ClinicFlow</div>
+                <button class="btn btn-outline-light btn-sm d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#cf-liens" aria-controls="cf-liens" aria-expanded="false">Menu</button>
+            </div>
+            <div class="collapse d-md-flex flex-column gap-1" id="cf-liens">
             <a href="{{ route('dashboard') }}" class="cf-lien {{ request()->routeIs('dashboard') ? 'actif' : '' }}">Tableau de bord</a>
             @if(in_array(Auth::user()->role, ['medecin', 'secretaire', 'admin_clinique']))
                 <a href="{{ route('agenda') }}" class="cf-lien {{ request()->routeIs('agenda') ? 'actif' : '' }}">Agenda</a>
@@ -35,10 +39,12 @@
                     {{ ['super_admin' => 'Super admin', 'admin_clinique' => 'Admin de clinique', 'medecin' => 'Médecin', 'secretaire' => 'Secrétaire', 'patient' => 'Patient'][Auth::user()->role] }}
                     @if(Auth::user()->clinique) · {{ Auth::user()->clinique->nom }} @endif
                 </div>
+                <a href="{{ route('motdepasse.edit') }}" class="d-block mb-2 link-light">Mot de passe</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
                 </form>
+            </div>
             </div>
         </nav>
         <main class="cf-contenu">

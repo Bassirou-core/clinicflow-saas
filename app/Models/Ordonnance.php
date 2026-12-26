@@ -8,10 +8,10 @@ use Illuminate\Support\Str;
 class Ordonnance extends Model
 {
     protected $fillable = [
-        'consultation_id', 'code_verification', 'date_emission', 'contenu_medicaments',
+        'consultation_id', 'code_verification', 'date_emission', 'contenu_medicaments', 'servie_le', 'servie_par',
     ];
 
-    protected $casts = ['date_emission' => 'datetime'];
+    protected $casts = ['date_emission' => 'datetime', 'servie_le' => 'datetime'];
 
     protected static function booted(): void
     {

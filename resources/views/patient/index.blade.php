@@ -3,6 +3,11 @@
 @section('content')
 <h1 class="h4 fw-bold mb-3">Mes patients</h1>
 
+<form method="GET" class="d-flex gap-2 mb-3">
+    <input type="search" name="q" class="form-control" value="{{ request('q') }}" placeholder="Nom ou téléphone" aria-label="Rechercher un patient">
+    <button class="btn btn-primary">Rechercher</button>
+</form>
+
 <div class="card shadow-sm">
     <div class="list-group list-group-flush">
         @forelse($patients as $patient)
@@ -13,7 +18,7 @@
                 @endif
             </a>
         @empty
-            <div class="list-group-item text-muted py-4 text-center">Aucun patient.</div>
+            <div class="list-group-item text-muted py-4 text-center">{{ request('q') ? 'Aucun patient trouvé.' : 'Aucun patient.' }}</div>
         @endforelse
     </div>
 </div>

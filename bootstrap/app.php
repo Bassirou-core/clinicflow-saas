@@ -11,6 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Nécessaire pour fermer les autres sessions après un changement de mot de passe
+        $middleware->authenticateSessions();
         $middleware->web(append: [\App\Http\Middleware\DeconnecterCompteInactif::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

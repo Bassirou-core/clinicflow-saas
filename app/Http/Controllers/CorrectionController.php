@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccesCarnet;
 use App\Models\Consultation;
 use App\Models\Correction;
 use App\Models\Facture;
@@ -18,6 +19,7 @@ class CorrectionController extends Controller
     {
         Gate::authorize('corriger', $consultation);
         $consultation->load('rendezVous.patient', 'ordonnance');
+        AccesCarnet::noter($consultation->rendezVous->patient_id, 'Correction ouverte');
 
         return view('consultation.edit', compact('consultation'));
     }
@@ -82,6 +84,8 @@ class CorrectionController extends Controller
                     'contenu_medicaments' => $nouveaux,
                     'code_verification' => (string) Str::uuid(),
                     'date_emission' => now(),
+                    'servie_le' => null,
+                    'servie_par' => null,
                 ]);
             } else {
                 $consultation->ordonnance()->create(['date_emission' => now(), 'contenu_medicaments' => $nouveaux]);

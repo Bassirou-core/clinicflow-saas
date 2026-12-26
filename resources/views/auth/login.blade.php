@@ -17,6 +17,8 @@
                         <input type="password" name="password" class="form-control" required>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 fw-semibold">Se connecter</button>
+                    <div class="text-center mt-3"><a href="{{ route('password.request') }}">Mot de passe oublié ?</a></div>
+                    <div class="text-center mt-2">Patient sans compte ? <a href="{{ route('patient.inscription') }}">Créer un compte</a></div>
                 </form>
 
                 @env('local')

@@ -14,6 +14,19 @@
                     <p class="mb-3"><strong>Émise le :</strong> {{ $ordonnance->date_emission->format('d/m/Y') }}</p>
                     <strong>Médicaments :</strong>
                     <div>{!! nl2br(e($ordonnance->contenu_medicaments)) !!}</div>
+
+                    @if($ordonnance->servie_le)
+                        <div class="alert alert-warning mt-3 mb-0"><strong>Déjà servie</strong> le {{ $ordonnance->servie_le->format('d/m/Y à H:i') }} par {{ $ordonnance->servie_par }}.</div>
+                    @else
+                        <form method="POST" action="{{ route('ordonnance.servir', $ordonnance->code_verification) }}" class="border-top pt-3 mt-3" onsubmit="return confirm('Marquer cette ordonnance comme servie ? Cette action est définitive.')">
+                            @csrf
+                            <label for="pharmacie" class="form-label small">Réservé à la pharmacie</label>
+                            <div class="d-flex gap-2">
+                                <input id="pharmacie" name="pharmacie" class="form-control" placeholder="Nom de la pharmacie" maxlength="100" required>
+                                <button class="btn btn-outline-success text-nowrap">Marquer servie</button>
+                            </div>
+                        </form>
+                    @endif
                 </div>
             </div>
         @elseif($remplacee)
