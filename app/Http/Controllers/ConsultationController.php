@@ -39,6 +39,10 @@ class ConsultationController extends Controller
             ])->with('alerte_allergie', true);
         }
 
+        if ($alertes) {
+            AccesCarnet::noter($rdv->patient_id, 'Alerte allergie ignorée');
+        }
+
         DB::transaction(function () use ($rdv, $data) {
             // Verrou : évite deux clôtures du même rendez-vous (double clic)
             $rdv = RendezVous::lockForUpdate()->findOrFail($rdv->id);

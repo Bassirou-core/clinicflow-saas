@@ -46,6 +46,10 @@ class CorrectionController extends Controller
             ])->with('alerte_allergie', true);
         }
 
+        if ($alertes) {
+            AccesCarnet::noter($patient->id, 'Alerte allergie ignorée');
+        }
+
         DB::transaction(function () use ($consultation, $data) {
             $consultation = Consultation::lockForUpdate()->findOrFail($consultation->id);
             $ordonnance = $consultation->ordonnance;

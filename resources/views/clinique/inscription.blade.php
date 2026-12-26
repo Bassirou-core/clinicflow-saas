@@ -34,7 +34,7 @@
                 </div>
             @endforeach
             <div class="col-md-6">
-                <label class="form-label" for="password">Mot de passe (8 caractères minimum)</label>
+                <label class="form-label" for="password">Mot de passe (8 caractères min., lettres et chiffres)</label>
                 <input class="form-control" type="password" id="password" name="password" required minlength="8">
             </div>
             <div class="col-md-6">

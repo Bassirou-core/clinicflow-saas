@@ -32,6 +32,10 @@ class AbonnementController extends Controller
             return back()->withErrors(['reference' => 'Un paiement est déjà en cours de vérification.']);
         }
 
+        if (PaiementAbonnement::where('reference', $data['reference'])->where('statut', '!=', 'rejete')->exists()) {
+            return back()->withErrors(['reference' => 'Cette référence a déjà été utilisée.']);
+        }
+
         $clinique->paiements()->create([...$data, 'montant' => config('clinicflow.prix_mensuel')]);
 
         return back()->with('success', 'Paiement déclaré. Il sera activé après vérification.');

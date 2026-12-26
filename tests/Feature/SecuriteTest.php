@@ -78,12 +78,12 @@ class SecuriteTest extends TestCase
     public function test_changer_et_reinitialiser_le_mot_de_passe(): void
     {
         $this->actingAs($this->patient)->patch(route('motdepasse.update'), [
-            'actuel' => 'faux', 'password' => 'nouveau-secret', 'password_confirmation' => 'nouveau-secret',
+            'actuel' => 'faux', 'password' => 'nouveau-secret1', 'password_confirmation' => 'nouveau-secret1',
         ])->assertSessionHasErrors('actuel');
         $this->patch(route('motdepasse.update'), [
-            'actuel' => 'password', 'password' => 'nouveau-secret', 'password_confirmation' => 'nouveau-secret',
+            'actuel' => 'password', 'password' => 'nouveau-secret1', 'password_confirmation' => 'nouveau-secret1',
         ])->assertSessionHasNoErrors();
-        $this->assertTrue(Hash::check('nouveau-secret', $this->patient->fresh()->password));
+        $this->assertTrue(Hash::check('nouveau-secret1', $this->patient->fresh()->password));
         $this->post(route('logout'));
 
         Notification::fake();
@@ -95,8 +95,8 @@ class SecuriteTest extends TestCase
 
         $this->post(route('password.update'), [
             'token' => $token, 'email' => $this->patient->email,
-            'password' => 'encore-un-autre', 'password_confirmation' => 'encore-un-autre',
+            'password' => 'encore-un-autre1', 'password_confirmation' => 'encore-un-autre1',
         ])->assertRedirect(route('login'));
-        $this->assertTrue(Hash::check('encore-un-autre', $this->patient->fresh()->password));
+        $this->assertTrue(Hash::check('encore-un-autre1', $this->patient->fresh()->password));
     }
 }

@@ -13,7 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Nécessaire pour fermer les autres sessions après un changement de mot de passe
         $middleware->authenticateSessions();
-        $middleware->web(append: [\App\Http\Middleware\DeconnecterCompteInactif::class]);
+        $middleware->web(append: [\App\Http\Middleware\DeconnecterCompteInactif::class,
+            \App\Http\Middleware\ChangerMotDePasseProvisoire::class, \App\Http\Middleware\EntetesDeSecurite::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

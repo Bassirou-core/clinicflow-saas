@@ -21,7 +21,7 @@
                     <option value="M" @selected(old('sexe') === 'M')>Homme</option>
                 </select>
             </div>
-            <div class="col-md-6"><label class="form-label" for="password">Mot de passe (8 caractères minimum)</label><input class="form-control" type="password" id="password" name="password" required minlength="8" autocomplete="new-password"></div>
+            <div class="col-md-6"><label class="form-label" for="password">Mot de passe (8 caractères min., lettres et chiffres)</label><input class="form-control" type="password" id="password" name="password" required minlength="8" autocomplete="new-password"></div>
             <div class="col-md-6"><label class="form-label" for="password_confirmation">Confirmer</label><input class="form-control" type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password"></div>
             <div class="col-12"><button class="btn btn-primary">Créer mon compte</button> <a class="btn btn-link" href="{{ route('login') }}">J'ai déjà un compte</a></div>
         </div>

@@ -12,6 +12,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Ces comptes ont un mot de passe connu : jamais en ligne
+        if (app()->isProduction()) {
+            $this->command?->error('Données de démonstration refusées en production.');
+
+            return;
+        }
+
         // 1. Création de 2 Cliniques (Multi-tenant)
         $cliniqueDakar = Clinique::create([
             'nom' => 'Clinique Médicale Les Almadies',

@@ -47,7 +47,7 @@ class DashboardController extends Controller
         $liste = $rendezVous->filter(fn ($r) => (! request('statut') || $r->statut === request('statut'))
             && Recherche::correspond(implode(' ', [
                 $r->patient?->prenom, $r->patient?->nom, $r->medecin?->prenom, $r->medecin?->nom, $r->motif,
-            ]), request()->string('q')));
+            ]), is_string(request('q')) ? request('q') : null));
 
         // Parcours de démarrage pour une nouvelle clinique
         $demarrage = null;

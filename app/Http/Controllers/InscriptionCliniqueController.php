@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rules\Password;
 use App\Rules\Nom;
 use App\Rules\Telephone;
 use App\Models\Clinique;
@@ -28,7 +29,7 @@ class InscriptionCliniqueController extends Controller
             'prenom' => ['required', 'string', 'max:100', new Nom],
             'nom' => ['required', 'string', 'max:100', new Nom],
             'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
         // La clinique et son administrateur sont créés ensemble, ou pas du tout

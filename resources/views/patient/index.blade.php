@@ -4,7 +4,7 @@
 <h1 class="h4 fw-bold mb-3">Mes patients</h1>
 
 <form method="GET" class="d-flex gap-2 mb-3">
-    <input type="search" name="q" class="form-control" value="{{ request('q') }}" placeholder="Nom ou téléphone" aria-label="Rechercher un patient">
+    <input type="search" name="q" class="form-control" value="{{ is_string(request('q')) ? request('q') : '' }}" placeholder="Nom ou téléphone" aria-label="Rechercher un patient">
     <button class="btn btn-primary">Rechercher</button>
 </form>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rules\Password;
 use App\Rules\Nom;
 use App\Models\User;
 use App\Support\Whatsapp;
@@ -23,13 +24,13 @@ class InscriptionPatientController extends Controller
             'email' => 'required|email|max:255|unique:users,email',
             // Le numéro sert aux rappels : il doit être utilisable sur WhatsApp
             'telephone' => ['required', 'string', 'max:30', function ($champ, $valeur, $echec) {
-                if (! Whatsapp::numero($valeur)) {
+                if (! is_string($valeur) || ! Whatsapp::numero($valeur)) {
                     $echec('Le numéro de téléphone est invalide. Exemple : 77 123 45 67.');
                 }
             }],
             'date_naissance' => 'nullable|date|before:today|after:1900-01-01',
             'sexe' => 'nullable|in:M,F',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
         // Le rôle est imposé ici : il ne vient jamais du formulaire

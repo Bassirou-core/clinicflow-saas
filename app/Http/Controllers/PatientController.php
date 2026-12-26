@@ -21,7 +21,7 @@ class PatientController extends Controller
             ->whereHas('rendezVousPatient', fn ($q) => $q->where('medecin_id', Auth::id())->where('statut', '!=', 'annule'))
             ->orderBy('nom')
             ->get()
-            ->filter(fn ($p) => Recherche::correspond("{$p->prenom} {$p->nom} {$p->telephone}", request()->string('q')));
+            ->filter(fn ($p) => Recherche::correspond("{$p->prenom} {$p->nom} {$p->telephone}", is_string(request('q')) ? request('q') : null));
 
         return view('patient.index', compact('patients'));
     }

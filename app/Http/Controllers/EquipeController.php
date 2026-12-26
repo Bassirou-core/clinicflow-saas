@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rules\Password;
 use App\Rules\Nom;
 use App\Rules\Telephone;
 use App\Models\Specialite;
@@ -44,7 +45,7 @@ class EquipeController extends Controller
             'nom' => ['required', 'string', 'max:100', new Nom],
             'email' => 'required|email|max:255|unique:users,email',
             'telephone' => ['nullable', 'string', 'max:30', new Telephone],
-            'password' => 'required|string|min:8',
+            'password' => ['required', 'string', Password::defaults()],
             'specialite_id' => 'required_if:role,medecin|nullable|exists:specialites,id',
             'tarif_consultation' => 'required_if:role,medecin|nullable|integer|min:500|max:1000000',
             'numero_ordre' => 'nullable|string|max:50',
@@ -54,7 +55,7 @@ class EquipeController extends Controller
             unset($data['specialite_id'], $data['tarif_consultation'], $data['numero_ordre']);
         }
 
-        User::create([...$data, 'clinique_id' => $clinique->id]);
+        User::create([...$data, 'clinique_id' => $clinique->id, 'mot_de_passe_provisoire' => true]);
 
         return redirect()->route('equipe.index')->with('success', 'Membre ajouté. Transmettez-lui son e-mail et son mot de passe.');
     }

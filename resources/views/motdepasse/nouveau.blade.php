@@ -8,7 +8,7 @@
         <input type="hidden" name="token" value="{{ $token }}">
         <div class="card-body">
             <div class="mb-3"><label class="form-label" for="email">Adresse e-mail</label><input class="form-control" type="email" id="email" name="email" value="{{ old('email', $email) }}" required></div>
-            <div class="mb-3"><label class="form-label" for="password">Nouveau mot de passe (8 caractères minimum)</label><input class="form-control" type="password" id="password" name="password" required minlength="8" autocomplete="new-password"></div>
+            <div class="mb-3"><label class="form-label" for="password">Nouveau mot de passe (8 caractères min., lettres et chiffres)</label><input class="form-control" type="password" id="password" name="password" required minlength="8" autocomplete="new-password"></div>
             <div class="mb-3"><label class="form-label" for="password_confirmation">Confirmer</label><input class="form-control" type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password"></div>
             <button class="btn btn-primary">Changer le mot de passe</button>
         </div>

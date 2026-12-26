@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +23,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Password::defaults(fn () => Password::min(8)->letters()->numbers());
+
+        // En ligne, tous les liens (et les QR codes) passent en HTTPS
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+            config(['session.secure' => true]);
+        }
+
         ResetPassword::toMailUsing(fn ($user, string $token) => (new MailMessage)
             ->subject('ClinicFlow : nouveau mot de passe')
             ->greeting("Bonjour {$user->prenom},")

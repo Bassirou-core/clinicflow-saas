@@ -25,7 +25,7 @@ class InscriptionTest extends TestCase
             'clinique_nom' => 'Clinique Test', 'adresse' => 'Mermoz', 'ville' => 'Dakar',
             'clinique_telephone' => '338000000', 'clinique_email' => 'test@clinique.sn',
             'prenom' => 'Awa', 'nom' => 'Diop', 'email' => 'awa@clinique.sn',
-            'password' => 'motdepasse', 'password_confirmation' => 'motdepasse',
+            'password' => 'motdepasse1', 'password_confirmation' => 'motdepasse1',
         ])->assertRedirect(route('equipe.index'));
 
         return User::where('email', 'awa@clinique.sn')->firstOrFail();
@@ -35,7 +35,7 @@ class InscriptionTest extends TestCase
     {
         $this->post(route('equipe.store'), [
             'role' => 'medecin', 'prenom' => 'Ibou', 'nom' => 'Sarr', 'email' => 'ibou@clinique.sn',
-            'password' => 'motdepasse', 'specialite_id' => Specialite::first()->id, 'tarif_consultation' => 15000,
+            'password' => 'motdepasse1', 'specialite_id' => Specialite::first()->id, 'tarif_consultation' => 15000,
         ])->assertSessionHasNoErrors();
 
         return User::where('email', 'ibou@clinique.sn')->firstOrFail();
@@ -69,7 +69,7 @@ class InscriptionTest extends TestCase
 
         $this->patch(route('equipe.basculer', $etranger))->assertForbidden();
         $this->post(route('equipe.store'), [
-            'role' => 'super_admin', 'prenom' => 'X', 'nom' => 'Y', 'email' => 'x@y.sn', 'password' => 'motdepasse',
+            'role' => 'super_admin', 'prenom' => 'X', 'nom' => 'Y', 'email' => 'x@y.sn', 'password' => 'motdepasse1',
         ])->assertSessionHasErrors('role');
         $this->actingAs($etranger)->get(route('equipe.index'))->assertForbidden();
     }

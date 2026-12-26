@@ -11,7 +11,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'clinique_id', 'specialite_id', 'nom', 'prenom', 'email', 'telephone',
-        'password', 'role', 'actif', 'numero_ordre', 'tarif_consultation',
+        'password', 'role', 'actif', 'mot_de_passe_provisoire', 'numero_ordre', 'tarif_consultation',
         'bio', 'date_naissance', 'sexe', 'groupe_sanguin', 'adresse',
         'allergies', 'matricule', 'poste',
         'urgence_jeton', 'urgence_contact_nom', 'urgence_contact_telephone',
@@ -25,6 +25,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'actif' => 'boolean',
+            'mot_de_passe_provisoire' => 'boolean',
         ];
     }
 

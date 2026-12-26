@@ -12,6 +12,13 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
+        // Ces comptes ont un mot de passe connu : jamais en ligne
+        if (app()->isProduction()) {
+            $this->command?->error('Données de démonstration refusées en production.');
+
+            return;
+        }
+
         if (User::where('email', 'secretaire.almadies@clinicflow.sn')->exists()) {
             $this->command?->warn('Les données de démonstration existent déjà.');
 

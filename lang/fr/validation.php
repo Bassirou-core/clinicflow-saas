@@ -20,6 +20,10 @@ return [
     'before_or_equal' => 'La date choisie pour :attribute est trop lointaine.',
     'regex' => 'Le format du champ :attribute est invalide.',
     'integer' => 'Le champ :attribute doit être un nombre entier.',
+    'password' => [
+        'letters' => 'Le mot de passe doit contenir au moins une lettre.',
+        'numbers' => 'Le mot de passe doit contenir au moins un chiffre.',
+    ],
     'max' => [
         'string' => 'Le champ :attribute ne doit pas dépasser :max caractères.',
         'numeric' => 'Le champ :attribute ne doit pas dépasser :max.',

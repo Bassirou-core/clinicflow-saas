@@ -15,7 +15,7 @@ class ConfortTest extends TestCase
     {
         $saisie = [
             'prenom' => 'Awa', 'nom' => 'Sy', 'email' => 'awa@test.sn', 'telephone' => '123',
-            'password' => 'motdepasse', 'password_confirmation' => 'motdepasse', 'role' => 'super_admin',
+            'password' => 'motdepasse1', 'password_confirmation' => 'motdepasse1', 'role' => 'super_admin',
         ];
 
         $this->post(route('patient.inscription.store'), $saisie)->assertSessionHasErrors('telephone');
@@ -49,7 +49,7 @@ class ConfortTest extends TestCase
         $this->post(route('clinique.inscription.store'), [
             'clinique_nom' => 'C', 'adresse' => 'A', 'ville' => 'Dakar', 'clinique_telephone' => '338000000',
             'clinique_email' => 'c@c.sn', 'prenom' => 'A', 'nom' => 'B', 'email' => 'a@c.sn',
-            'password' => 'motdepasse', 'password_confirmation' => 'motdepasse',
+            'password' => 'motdepasse1', 'password_confirmation' => 'motdepasse1',
         ]);
 
         $this->get(route('dashboard'))->assertSee('Pour démarrer votre clinique');

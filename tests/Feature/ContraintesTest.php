@@ -34,7 +34,7 @@ class ContraintesTest extends TestCase
     {
         $this->post(route('patient.inscription.store'), [
             'prenom' => 'A123', 'nom' => 'Sy', 'email' => 'a@b.sn', 'telephone' => '771234567',
-            'date_naissance' => '1800-01-01', 'password' => 'motdepasse', 'password_confirmation' => 'motdepasse',
+            'date_naissance' => '1800-01-01', 'password' => 'motdepasse1', 'password_confirmation' => 'motdepasse1',
         ])->assertSessionHasErrors(['prenom', 'date_naissance']);
     }
 }

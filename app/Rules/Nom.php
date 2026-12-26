@@ -10,7 +10,8 @@ class Nom implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! preg_match("/^\p{L}[\p{L}\p{M} .'’-]*$/u", (string) $value)) {
+        $texte = is_string($value) ? $value : '';
+        if (! preg_match("/^\p{L}[\p{L}\p{M} .'’-]*$/u", $texte)) {
             $fail('Un nom ne peut pas contenir de chiffres ni de symboles.');
         }
     }
