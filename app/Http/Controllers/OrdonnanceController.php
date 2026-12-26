@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Correction;
 use App\Models\Ordonnance;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Gate;
@@ -35,6 +36,8 @@ class OrdonnanceController extends Controller
     {
         $ordonnance = Ordonnance::with(self::RELATIONS)->where('code_verification', $code)->first();
 
-        return response()->view('ordonnance.verifier', compact('ordonnance'), $ordonnance ? 200 : 404);
+        $remplacee = ! $ordonnance && Correction::where('ancien_code', $code)->exists();
+
+        return response()->view('ordonnance.verifier', compact('ordonnance', 'remplacee'), $ordonnance ? 200 : ($remplacee ? 410 : 404));
     }
 }

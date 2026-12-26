@@ -13,6 +13,7 @@ return [
     'unique' => 'Cette valeur est déjà utilisée pour :attribute.',
     'confirmed' => 'La confirmation du champ :attribute ne correspond pas.',
     'required_if' => 'Le champ :attribute est obligatoire pour ce rôle.',
+    'date_format' => 'Le champ :attribute a un format invalide.',
     'max' => [
         'string' => 'Le champ :attribute ne doit pas dépasser :max caractères.',
         'numeric' => 'Le champ :attribute ne doit pas dépasser :max.',
@@ -30,6 +31,10 @@ return [
         'specialite_id' => 'spécialité',
         'tarif_consultation' => 'tarif de consultation',
         'reference' => 'référence',
+        'heure_ouverture' => "heure d'ouverture",
+        'heure_fermeture' => 'heure de fermeture',
+        'jours' => 'jours d’ouverture',
+        'motif' => 'motif',
         'password' => 'mot de passe',
         'medecin_id' => 'médecin',
         'date_heure_debut' => 'date et heure',

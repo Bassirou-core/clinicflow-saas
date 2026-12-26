@@ -51,6 +51,13 @@
             @if($consultation->observations && auth()->user()->role === 'medecin')
                 <div class="small mt-1"><strong>Observations :</strong> {{ $consultation->observations }}</div>
             @endif
+            @php($corrections = \App\Models\Correction::with('auteur')->where('type', 'consultation')->where('sujet_id', $consultation->id)->latest('id')->get())
+            @if($corrections->isNotEmpty())
+                <div class="small text-muted mt-1">Corrigée le {{ $corrections->first()->created_at->format('d/m/Y à H:i') }} par {{ $corrections->first()->auteur->prenom }} {{ $corrections->first()->auteur->nom }} : {{ $corrections->first()->motif }}</div>
+            @endif
+            @can('corriger', $consultation)
+                <a href="{{ route('consultation.edit', $consultation) }}" class="btn btn-outline-secondary btn-sm mt-2">Corriger</a>
+            @endcan
             @if($consultation->ordonnance)
                 <div class="mt-2">{!! nl2br(e($consultation->ordonnance->contenu_medicaments)) !!}</div>
                 @can('telecharger', $consultation->ordonnance)

@@ -21,6 +21,7 @@ class CarnetTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        $this->travelTo('2027-01-04 07:00'); // un lundi
 
         $this->medecin = User::where('email', 'moussa.ndiaye@clinicflow.sn')->firstOrFail();
         $this->patient = User::where('email', 'patient@clinicflow.sn')->firstOrFail();
@@ -28,8 +29,8 @@ class CarnetTest extends TestCase
             'clinique_id' => $this->medecin->clinique_id,
             'patient_id' => $this->patient->id,
             'medecin_id' => $this->medecin->id,
-            'date_heure_debut' => now()->addDay()->setTime(10, 0),
-            'date_heure_fin' => now()->addDay()->setTime(10, 30),
+            'date_heure_debut' => today()->setTime(10, 0),
+            'date_heure_fin' => today()->setTime(10, 30),
             'motif' => 'Contrôle',
             'statut' => 'confirme',
         ]);
@@ -75,13 +76,13 @@ class CarnetTest extends TestCase
         $fatou = User::where('email', 'fatou.sow@clinicflow.sn')->firstOrFail();
         $demande = fn (User $m, string $heure) => [
             'medecin_id' => $m->id,
-            'date_heure_debut' => now()->addDay()->format('Y-m-d') . 'T' . $heure,
+            'date_heure_debut' => today()->format('Y-m-d') . 'T' . $heure,
             'motif' => 'Test',
         ];
 
         $this->actingAs($this->patient);
         $this->post(route('rdv.store'), $demande($this->medecin, '09:45'))->assertSessionHasErrors('date_heure_debut');
-        $this->post(route('rdv.store'), $demande($fatou, '10:15'))->assertSessionHasErrors('date_heure_debut');
+        $this->post(route('rdv.store'), $demande($fatou, '10:00'))->assertSessionHasErrors('date_heure_debut');
         $this->post(route('rdv.store'), $demande($this->medecin, '10:30'))->assertSessionHasNoErrors();
         $this->assertSame(2, RendezVous::count());
     }

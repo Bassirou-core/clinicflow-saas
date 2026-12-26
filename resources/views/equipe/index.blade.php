@@ -20,7 +20,7 @@
                         <td class="text-end">
                             @if($membre->role !== 'admin_clinique')
                                 <form method="POST" action="{{ route('equipe.basculer', $membre) }}" class="m-0"
-                                      @if($membre->actif) onsubmit="return confirm('Désactiver ce compte ?')" @endif>
+                                      @if($membre->actif) onsubmit="return confirm('Désactiver ce compte ? Pour un médecin, ses rendez-vous à venir seront annulés.')" @endif>
                                     @csrf @method('PATCH')
                                     <button class="btn btn-sm {{ $membre->actif ? 'btn-outline-danger' : 'btn-outline-success' }}">{{ $membre->actif ? 'Désactiver' : 'Réactiver' }}</button>
                                 </form>
@@ -32,6 +32,43 @@
         </table>
     </div>
 </div>
+
+@if($aPrevenir->isNotEmpty())
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h6 class="fw-bold">Patients à prévenir (rendez-vous annulés)</h6>
+        @foreach($aPrevenir as $rdv)
+            @php($numero = \App\Support\Whatsapp::numero($rdv->patient->telephone))
+            <div class="d-flex flex-wrap gap-2 align-items-center border-top py-2">
+                <span>{{ $rdv->patient->prenom }} {{ $rdv->patient->nom }} · {{ $rdv->date_heure_debut->format('d/m/Y H:i') }} · {{ $rdv->medecin->prenom }} {{ $rdv->medecin->nom }}</span>
+                @if($numero)
+                    <a class="btn btn-outline-success btn-sm ms-auto" target="_blank" rel="noopener" href="https://wa.me/{{ $numero }}?text={{ rawurlencode("Bonjour {$rdv->patient->prenom}, votre rendez-vous du {$rdv->date_heure_debut->format('d/m/Y à H:i')} à {$clinique->nom} est annulé car le médecin est indisponible. Merci de reprendre un rendez-vous.") }}">Prévenir sur WhatsApp</a>
+                @else
+                    <span class="ms-auto small text-muted">{{ $rdv->patient->telephone ?: 'Numéro manquant' }}</span>
+                @endif
+            </div>
+        @endforeach
+    </div>
+</div>
+@endif
+
+<form method="POST" action="{{ route('agenda.horaires') }}" class="card shadow-sm border-0 mb-4">
+    @csrf @method('PATCH')
+    <div class="card-body row g-3 align-items-end">
+        <h6 class="fw-bold mb-0">Horaires d'ouverture</h6>
+        <div class="col-6 col-md-3"><label class="form-label" for="heure_ouverture">Ouverture</label><input type="time" class="form-control" id="heure_ouverture" name="heure_ouverture" value="{{ old('heure_ouverture', $clinique->heure_ouverture) }}" required></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="heure_fermeture">Fermeture</label><input type="time" class="form-control" id="heure_fermeture" name="heure_fermeture" value="{{ old('heure_fermeture', $clinique->heure_fermeture) }}" required></div>
+        <div class="col-12">
+            @foreach(\App\Support\Agenda::JOURS as $numeroJour => $nomJour)
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="jours[]" id="jour{{ $numeroJour }}" value="{{ $numeroJour }}" @checked(in_array((string) $numeroJour, explode(',', $clinique->jours_ouverture), true))>
+                    <label class="form-check-label" for="jour{{ $numeroJour }}">{{ $nomJour }}</label>
+                </div>
+            @endforeach
+        </div>
+        <div class="col-12"><button class="btn btn-primary">Enregistrer les horaires</button></div>
+    </div>
+</form>
 
 <form method="POST" action="{{ route('equipe.store') }}" class="card shadow-sm border-0">
     @csrf

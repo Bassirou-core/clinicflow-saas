@@ -16,6 +16,10 @@
                     <div>{!! nl2br(e($ordonnance->contenu_medicaments)) !!}</div>
                 </div>
             </div>
+        @elseif($remplacee)
+            <div class="alert alert-danger">
+                <strong>Ordonnance annulée : ne pas servir.</strong> Le médecin l'a corrigée. Demandez la nouvelle version.
+            </div>
         @else
             <div class="alert alert-danger">
                 <strong>Ordonnance introuvable.</strong> Ce code ne correspond à aucune ordonnance émise par ClinicFlow.

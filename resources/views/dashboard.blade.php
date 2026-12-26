@@ -131,6 +131,9 @@
                                 'annule' => ['Annulé', 'secondary'],
                             ][$rdv->statut])
                             <span class="badge text-bg-{{ $couleur }}">{{ $libelle }}</span>
+                            @if($rdv->statut === 'annule' && $rdv->motif_annulation)
+                                <div class="small text-muted">{{ $rdv->motif_annulation }}</div>
+                            @endif
                         </td>
                         <td>
                             <div class="d-flex justify-content-end gap-2 text-nowrap">
@@ -166,6 +169,8 @@
                                         <button name="statut" value="confirme" class="btn btn-success btn-sm">Confirmer</button>
                                     </form>
                                 @endif
+                            @endcan
+                            @can('annuler', $rdv)
                                 <form action="{{ route('rdv.statut', $rdv) }}" method="POST" class="m-0">
                                     @csrf
                                     @method('PATCH')

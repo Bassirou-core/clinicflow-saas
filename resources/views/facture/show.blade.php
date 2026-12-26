@@ -25,6 +25,13 @@
 
                 @if($facture->statut_paiement === 'payee')
                     <p class="mb-3"><strong>Mode de paiement :</strong> {{ \App\Models\Facture::MODES[$facture->mode_paiement] }}</p>
+                    @can('annulerEncaissement', $facture)
+                        <form action="{{ route('facture.annuler', $facture) }}" method="POST" class="d-flex gap-2 mb-3" onsubmit="return confirm('Annuler cet encaissement ?')">
+                            @csrf @method('PATCH')
+                            <input name="motif" class="form-control" placeholder="Raison de l'annulation" aria-label="Raison de l'annulation" required maxlength="255">
+                            <button class="btn btn-outline-danger text-nowrap">Annuler l'encaissement</button>
+                        </form>
+                    @endcan
                 @elseif($peutEncaisser)
                     <form action="{{ route('facture.encaisser', $facture) }}" method="POST" class="mb-3">
                         @csrf

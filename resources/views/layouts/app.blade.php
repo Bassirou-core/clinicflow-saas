@@ -14,6 +14,9 @@
         <nav class="cf-menu" aria-label="Menu principal">
             <div class="cf-marque">ClinicFlow</div>
             <a href="{{ route('dashboard') }}" class="cf-lien {{ request()->routeIs('dashboard') ? 'actif' : '' }}">Tableau de bord</a>
+            @if(in_array(Auth::user()->role, ['medecin', 'secretaire', 'admin_clinique']))
+                <a href="{{ route('agenda') }}" class="cf-lien {{ request()->routeIs('agenda') ? 'actif' : '' }}">Agenda</a>
+            @endif
             @if(Auth::user()->role === 'medecin')
                 <a href="{{ route('patient.index') }}" class="cf-lien {{ request()->routeIs('patient.*') ? 'actif' : '' }}">Mes patients</a>
             @elseif(Auth::user()->role === 'patient')

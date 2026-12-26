@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Clinique;
 use App\Models\RendezVous;
 use App\Models\User;
+use App\Support\Agenda;
 use App\Support\Whatsapp;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,13 +15,18 @@ use Illuminate\Support\Facades\Gate;
 
 class RendezVousController extends Controller
 {
-    public function create()
+    public function create(Request $request)
     {
         Gate::authorize('create', RendezVous::class);
 
-        $medecins = $this->medecinsDisponibles()->with(['clinique', 'specialite'])->orderBy('nom')->get();
+        $request->validate(['jour' => 'nullable|date_format:Y-m-d', 'medecin_id' => 'nullable|integer']);
 
-        return view('rdv.create', compact('medecins'));
+        $medecins = $this->medecinsDisponibles()->with(['clinique', 'specialite'])->orderBy('nom')->get();
+        $medecin = $medecins->firstWhere('id', (int) $request->medecin_id);
+        $jour = $request->filled('jour') ? Carbon::parse($request->jour) : null;
+        $creneaux = $medecin && $jour ? Agenda::libres($medecin, $jour, Auth::id()) : [];
+
+        return view('rdv.create', compact('medecins', 'medecin', 'jour', 'creneaux'));
     }
 
     public function store(Request $request)
@@ -35,7 +41,13 @@ class RendezVousController extends Controller
 
         $medecin = $this->medecinsDisponibles()->findOrFail($data['medecin_id']);
         $debut = Carbon::parse($data['date_heure_debut']);
-        $fin = $debut->copy()->addMinutes(30);
+        $fin = $debut->copy()->addMinutes(Agenda::DUREE);
+
+        $ouvert = collect(Agenda::creneaux($medecin->clinique, $debut->copy()->startOfDay()))->contains(fn ($c) => $c->equalTo($debut));
+
+        if (! $ouvert) {
+            return back()->withErrors(['date_heure_debut' => "Cette heure n'est pas un créneau d'ouverture de la clinique."])->withInput();
+        }
 
         $conflit = DB::transaction(function () use ($medecin, $debut, $fin, $data) {
             // Verrou sur le médecin : deux réservations simultanées passent l'une après l'autre
@@ -107,10 +119,14 @@ class RendezVousController extends Controller
 
     public function updateStatut(Request $request, RendezVous $rdv)
     {
-        Gate::authorize('changerStatut', $rdv);
+        Gate::authorize($request->input('statut') === 'annule' ? 'annuler' : 'changerStatut', $rdv);
 
         // « termine » passe uniquement par l'enregistrement d'une consultation
         $data = $request->validate(['statut' => 'required|in:confirme,annule']);
+        if ($data['statut'] === 'annule') {
+            $data['motif_annulation'] = $rdv->patient_id == Auth::id() ? 'Annulé par le patient' : 'Annulé par la clinique';
+        }
+
         $rdv->update($data);
 
         return back()->with('success', 'Statut du rendez-vous mis à jour.');

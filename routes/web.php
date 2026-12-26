@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AbonnementController;
+use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\CorrectionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
@@ -27,6 +29,11 @@ Route::middleware('guest')->group(function () {
 Route::get('/ordonnance/verifier/{code_verification}', [OrdonnanceController::class, 'verifier'])->name('ordonnance.verifier');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda');
+    Route::patch('/agenda/horaires', [AgendaController::class, 'horaires'])->name('agenda.horaires');
+    Route::get('/consultations/{consultation}/correction', [CorrectionController::class, 'edit'])->name('consultation.edit');
+    Route::patch('/consultations/{consultation}/correction', [CorrectionController::class, 'update'])->name('consultation.update');
+    Route::patch('/factures/{facture}/annuler-encaissement', [CorrectionController::class, 'annulerEncaissement'])->name('facture.annuler');
     Route::get('/equipe', [EquipeController::class, 'index'])->name('equipe.index');
     Route::post('/equipe', [EquipeController::class, 'store'])->name('equipe.store');
     Route::patch('/equipe/{membre}', [EquipeController::class, 'basculer'])->name('equipe.basculer');

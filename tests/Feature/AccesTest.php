@@ -50,6 +50,7 @@ class AccesTest extends TestCase
     private function cloturer(): Consultation
     {
         $this->rdv->update(['statut' => 'confirme']);
+        $this->travelTo($this->rdv->date_heure_debut);
         $this->actingAs($this->medecin)->post(route('consultation.store', $this->rdv), [
             'diagnostic' => 'Grippe',
             'medicaments' => 'Paracétamol',

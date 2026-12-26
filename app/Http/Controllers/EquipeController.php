@@ -6,9 +6,12 @@ use App\Models\Specialite;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class EquipeController extends Controller
 {
+    private const INDISPONIBLE = 'Médecin indisponible';
+
     public function index()
     {
         $clinique = $this->clinique();
@@ -16,8 +19,13 @@ class EquipeController extends Controller
             ->whereIn('role', ['admin_clinique', 'medecin', 'secretaire'])
             ->orderBy('role')->orderBy('nom')->get();
         $specialites = Specialite::orderBy('libelle')->get();
+        // Patients dont le rendez-vous a été annulé par la désactivation d'un médecin
+        $aPrevenir = $clinique->rendezVous()->with(['patient', 'medecin'])
+            ->where('motif_annulation', self::INDISPONIBLE)
+            ->where('date_heure_debut', '>', now())
+            ->orderBy('date_heure_debut')->get();
 
-        return view('equipe.index', compact('clinique', 'membres', 'specialites'));
+        return view('equipe.index', compact('clinique', 'membres', 'specialites', 'aPrevenir'));
     }
 
     public function store(Request $request)
@@ -57,9 +65,26 @@ class EquipeController extends Controller
             403
         );
 
-        $membre->update(['actif' => ! $membre->actif]);
+        $annules = DB::transaction(function () use ($membre) {
+            $membre->update(['actif' => ! $membre->actif]);
 
-        return back()->with('success', $membre->actif ? 'Compte réactivé.' : 'Compte désactivé.');
+            if ($membre->actif || $membre->role !== 'medecin') {
+                return 0;
+            }
+
+            return $membre->rendezVousMedecin()
+                ->whereIn('statut', ['en_attente', 'confirme'])
+                ->where('date_heure_debut', '>', now())
+                ->update(['statut' => 'annule', 'motif_annulation' => self::INDISPONIBLE]);
+        });
+
+        $message = $membre->actif ? 'Compte réactivé.' : 'Compte désactivé.';
+
+        if ($annules) {
+            $message .= " Rendez-vous annulés : {$annules}. Prévenez les patients listés ci-dessous.";
+        }
+
+        return back()->with('success', $message);
     }
 
     private function clinique()

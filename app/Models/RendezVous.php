@@ -17,6 +17,7 @@ class RendezVous extends Model
         'motif',
         'statut',
         'rappel_le',
+        'motif_annulation',
     ];
 
     protected $casts = [

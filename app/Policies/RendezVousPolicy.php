@@ -19,6 +19,15 @@ class RendezVousPolicy
         return $user->gere($rdv) && in_array($rdv->statut, ['en_attente', 'confirme']);
     }
 
+    // Le personnel concerné, ou le patient avant l'heure de son rendez-vous
+    public function annuler(User $user, RendezVous $rdv): bool
+    {
+        return $this->changerStatut($user, $rdv)
+            || ($rdv->patient_id == $user->id
+                && in_array($rdv->statut, ['en_attente', 'confirme'])
+                && $rdv->date_heure_debut->isFuture());
+    }
+
     // Rappel : rendez-vous confirmé et à venir
     public function rappeler(User $user, RendezVous $rdv): bool
     {
@@ -29,6 +38,7 @@ class RendezVousPolicy
     {
         return $user->role === 'medecin'
             && $rdv->medecin_id == $user->id
-            && $rdv->statut === 'confirme';
+            && $rdv->statut === 'confirme'
+            && $rdv->date_heure_debut->copy()->startOfDay()->lte(now());
     }
 }
