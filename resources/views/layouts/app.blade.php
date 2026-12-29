@@ -46,6 +46,12 @@
         <div class="cf-droite">
         @include('layouts.barre')
         <main class="cf-contenu">
+        @if(\App\Support\Notifications::total(Auth::user()) !== null)
+            <div class="alert alert-info d-flex justify-content-between align-items-center" id="cf-nouveau" role="status" hidden>
+                <span>{{ Auth::user()->role === 'super_admin' ? 'Nouveau paiement à vérifier.' : 'Nouvelle demande de rendez-vous.' }}</span>
+                <a href="{{ Auth::user()->role === 'super_admin' ? route('dashboard') : route('dashboard', ['statut' => 'en_attente']) }}#liste" class="btn btn-sm btn-primary">Voir</a>
+            </div>
+        @endif
         @if(Auth::user()->clinique && Auth::user()->role !== 'patient' && ! Auth::user()->clinique->abonnementValide())
             <div class="alert alert-warning">L'essai ou l'abonnement de la clinique est terminé : les nouvelles réservations sont fermées.</div>
         @endif
@@ -99,5 +105,6 @@
     @endauth
 
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/clinicflow.js') }}"></script>
 </body>
 </html>

@@ -131,7 +131,7 @@
     </div>
 @endif
 
-<form method="GET" class="row g-2 mb-3">
+<form method="GET" class="row g-2 mb-3" id="liste" style="scroll-margin-top: 140px">
     <div class="col-12 col-md-6"><input type="search" name="q" class="form-control" value="{{ is_string(request('q')) ? request('q') : '' }}" placeholder="Rechercher un patient, un médecin, un motif" aria-label="Rechercher"></div>
     <div class="col-8 col-md-3">
         <select name="statut" class="form-select" aria-label="Statut">

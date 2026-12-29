@@ -40,9 +40,9 @@
                             @foreach(\App\Models\Facture::MODES as $valeur => $libelle)
                                 <div class="col-6 col-md-3">
                                     <input type="radio" class="btn-check" name="mode_paiement" id="mode_{{ $valeur }}" value="{{ $valeur }}" required>
-                                    <label class="btn btn-outline-primary w-100 p-2 d-flex align-items-center justify-content-center" style="height: 130px" for="mode_{{ $valeur }}">
+                                    <label class="cf-paiement" for="mode_{{ $valeur }}">
                                         @if(file_exists(public_path("images/paiements/$valeur.png")))
-                                            <img src="{{ asset("images/paiements/$valeur.png") }}" alt="{{ $libelle }}" title="{{ $libelle }}" class="w-100 h-100 object-fit-contain bg-white rounded">
+                                            <img src="{{ asset("images/paiements/$valeur.png") }}" alt="{{ $libelle }}" title="{{ $libelle }}" class="w-100 h-100 object-fit-contain">
                                         @else
                                             {{ $libelle }}
                                         @endif

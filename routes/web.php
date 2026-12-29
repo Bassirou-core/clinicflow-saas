@@ -47,6 +47,9 @@ Route::get('/urgence/{jeton}', [UrgenceController::class, 'voir'])->middleware('
 Route::get('/ordonnance/verifier/{code_verification}', [OrdonnanceController::class, 'verifier'])->name('ordonnance.verifier');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/notifications', function () {
+        return response()->json(['total' => \App\Support\Notifications::total(auth()->user())]);
+    })->middleware('throttle:30,1')->name('notifications');
     Route::get('/file-attente', [FileAttenteController::class, 'index'])->name('file.index');
     Route::post('/rendez-vous/{rdv}/arrivee', [FileAttenteController::class, 'arriver'])->name('file.arriver');
     Route::post('/rendez-vous/{rdv}/appel', [FileAttenteController::class, 'appeler'])->name('file.appeler');
