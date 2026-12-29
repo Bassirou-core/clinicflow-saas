@@ -7,7 +7,7 @@
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <h4 class="text-primary fw-bold mb-0">Facture {{ $facture->numero_facture }}</h4>
+                        <h4 class="fw-bold mb-0">Facture {{ $facture->numero_facture }}</h4>
                         <div class="text-muted">{{ $rdv->clinique->nom }}</div>
                     </div>
                     <span class="badge {{ $facture->statut_paiement === 'payee' ? 'text-bg-success' : 'text-bg-warning' }}">
@@ -53,8 +53,6 @@
                         <button type="submit" class="btn btn-success">Encaisser</button>
                     </form>
                 @endif
-
-                <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">Retour</a>
             </div>
         </div>
     </div>

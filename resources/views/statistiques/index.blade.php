@@ -6,7 +6,7 @@
 
 <div class="row g-3 mb-4">
     @foreach($chiffres as $libelle => $valeur)
-        <div class="col-6 col-md-3"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">{{ $libelle }}</div><div class="fs-3 fw-bold text-primary">{{ $valeur }}</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card cf-carte h-100"><div class="card-body"><div class="text-muted small">{{ $libelle }}</div><div class="fs-3 fw-bold text-primary">{{ $valeur }}</div></div></div></div>
     @endforeach
 </div>
 

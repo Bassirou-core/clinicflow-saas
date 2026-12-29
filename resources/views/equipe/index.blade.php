@@ -5,18 +5,18 @@
 
 <div class="card shadow-sm border-0 mb-4">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 cf-empile">
             <thead><tr><th>Nom</th><th>Rôle</th><th>E-mail</th><th>État</th><th class="text-end">Action</th></tr></thead>
             <tbody>
                 @foreach($membres as $membre)
                     <tr>
-                        <td>{{ $membre->prenom }} {{ $membre->nom }}</td>
-                        <td>
+                        <td data-titre="Nom">{{ $membre->prenom }} {{ $membre->nom }}</td>
+                        <td data-titre="Rôle">
                             {{ ['admin_clinique' => 'Admin', 'medecin' => 'Médecin', 'secretaire' => 'Secrétaire'][$membre->role] }}
                             @if($membre->specialite) · {{ $membre->specialite->libelle }} @endif
                         </td>
-                        <td>{{ $membre->email }}</td>
-                        <td><span class="badge {{ $membre->actif ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $membre->actif ? 'Actif' : 'Désactivé' }}</span></td>
+                        <td data-titre="E-mail">{{ $membre->email }}</td>
+                        <td data-titre="État"><span class="badge {{ $membre->actif ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $membre->actif ? 'Actif' : 'Désactivé' }}</span></td>
                         <td class="text-end">
                             @if($membre->role !== 'admin_clinique')
                                 <form method="POST" action="{{ route('equipe.basculer', $membre) }}" class="m-0"

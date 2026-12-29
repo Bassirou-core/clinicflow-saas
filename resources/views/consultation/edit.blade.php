@@ -6,7 +6,7 @@
     <div class="col-lg-8">
         <div class="card shadow-sm border-0">
             <div class="card-body p-4">
-                <h4 class="text-primary fw-bold">Corriger la consultation</h4>
+                <h4 class="fw-bold">Corriger la consultation</h4>
                 <p class="text-muted">{{ $patient->prenom }} {{ $patient->nom }} · {{ $consultation->date_consultation->format('d/m/Y') }}</p>
                 @if($patient->allergies)
                     <div class="alert alert-danger"><strong>Allergies :</strong> {{ $patient->allergies }}</div>

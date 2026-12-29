@@ -60,21 +60,33 @@
         ]
         : [
             "Rendez-vous aujourd'hui" => $rendezVous->filter(fn ($r) => $r->date_heure_debut->isToday() && $r->statut !== 'annule')->count(),
-            'En attente' => $rendezVous->where('statut', 'en_attente')->count(),
+            'En attente' => $rendezVous->where('statut', 'en_attente')->filter(fn ($r) => $r->date_heure_debut->gte(today()))->count(),
             'À encaisser' => $fcfa($impayees->sum('montant_fcfa')),
             'Encaissé' => $fcfa($factures->where('statut_paiement', 'payee')->sum('montant_fcfa')),
         ];
 @endphp
 
+@php
+    // Chaque carte mène à la liste qu'elle résume
+    $liste_de = fn ($statut = null) => route('dashboard', $statut ? ['statut' => $statut] : []) . '#liste';
+    $liens = [
+        'Rendez-vous à venir' => $liste_de(), 'Factures à payer' => $liste_de('termine'), 'Montant à payer' => $liste_de('termine'),
+        'En attente' => $liste_de('en_attente'), 'À encaisser' => $liste_de('termine'), 'Encaissé' => $liste_de('termine'),
+    ];
+    if ($user->role !== 'patient') {
+        $liens["Rendez-vous aujourd'hui"] = route('agenda');
+    }
+@endphp
+
 <div class="row g-3 mb-4">
     @foreach($cartes as $libelle => $valeur)
         <div class="col-6 col-md">
-            <div class="card shadow-sm border-0 h-100">
+            <a href="{{ $liens[$libelle] }}" class="card cf-carte cf-carte-lien h-100">
                 <div class="card-body">
                     <div class="text-muted small">{{ $libelle }}</div>
                     <div class="fs-4 fw-bold text-primary">{{ $valeur }}</div>
                 </div>
-            </div>
+            </a>
         </div>
     @endforeach
 </div>
@@ -132,7 +144,7 @@
 @endif
 
 <form method="GET" class="row g-2 mb-3" id="liste" style="scroll-margin-top: 140px">
-    <div class="col-12 col-md-6"><input type="search" name="q" class="form-control" value="{{ is_string(request('q')) ? request('q') : '' }}" placeholder="Rechercher un patient, un médecin, un motif" aria-label="Rechercher"></div>
+    <div class="col-12 col-md-6"><input type="search" name="q" class="form-control" value="{{ is_string(request('q')) ? request('q') : '' }}" placeholder="Patient, médecin ou motif" aria-label="Rechercher"></div>
     <div class="col-8 col-md-3">
         <select name="statut" class="form-select" aria-label="Statut">
             <option value="">Tous les statuts</option>

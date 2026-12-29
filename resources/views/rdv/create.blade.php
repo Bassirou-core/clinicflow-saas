@@ -5,7 +5,7 @@
     <div class="col-lg-8">
         <div class="card shadow-sm border-0">
             <div class="card-body p-4">
-                <h4 class="text-primary fw-bold mb-4">Prendre un rendez-vous</h4>
+                <h4 class="fw-bold mb-4">Prendre un rendez-vous</h4>
 
                 <form method="GET" action="{{ route('rdv.create') }}" class="row g-2 mb-4">
                     <div class="col-md-7">
@@ -53,7 +53,6 @@
                         </form>
                     @endif
                 @endif
-                <a href="{{ route('dashboard') }}" class="d-inline-block mt-3">Retour au tableau de bord</a>
             </div>
         </div>
     </div>

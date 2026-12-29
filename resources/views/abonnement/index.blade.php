@@ -42,16 +42,16 @@
 
 <div class="card shadow-sm border-0">
     <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table align-middle mb-0 cf-empile">
             <thead><tr><th>Date</th><th>Montant</th><th>Mode</th><th>Référence</th><th>Statut</th></tr></thead>
             <tbody>
                 @forelse($paiements as $paiement)
                     <tr>
-                        <td>{{ $paiement->created_at->format('d/m/Y') }}</td>
-                        <td class="text-nowrap">{{ number_format($paiement->montant, 0, ',', ' ') }} FCFA</td>
-                        <td>{{ \App\Models\PaiementAbonnement::MODES[$paiement->mode] }}</td>
-                        <td>{{ $paiement->reference }}</td>
-                        <td><span class="badge {{ ['en_attente' => 'text-bg-warning', 'confirme' => 'text-bg-success', 'rejete' => 'text-bg-danger'][$paiement->statut] }}">{{ ['en_attente' => 'En vérification', 'confirme' => 'Confirmé', 'rejete' => 'Rejeté'][$paiement->statut] }}</span></td>
+                        <td data-titre="Date">{{ $paiement->created_at->format('d/m/Y') }}</td>
+                        <td data-titre="Montant" class="text-nowrap">{{ number_format($paiement->montant, 0, ',', ' ') }} FCFA</td>
+                        <td data-titre="Mode">{{ \App\Models\PaiementAbonnement::MODES[$paiement->mode] }}</td>
+                        <td data-titre="Référence">{{ $paiement->reference }}</td>
+                        <td data-titre="Statut"><span class="badge {{ ['en_attente' => 'text-bg-warning', 'confirme' => 'text-bg-success', 'rejete' => 'text-bg-danger'][$paiement->statut] }}">{{ ['en_attente' => 'En vérification', 'confirme' => 'Confirmé', 'rejete' => 'Rejeté'][$paiement->statut] }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="text-center text-muted py-4">Aucun paiement.</td></tr>

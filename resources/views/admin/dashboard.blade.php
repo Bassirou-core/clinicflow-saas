@@ -11,7 +11,7 @@
         'Rendez-vous' => $cliniques->sum('rendez_vous_count'),
     ] as $libelle => $total)
         <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 text-center">
+            <div class="card cf-carte text-center h-100">
                 <div class="card-body">
                     <div class="fs-2 fw-bold text-primary">{{ $total }}</div>
                     <div class="text-muted">{{ $libelle }}</div>
@@ -25,15 +25,15 @@
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body pb-0"><h6 class="fw-bold">Paiements à vérifier</h6></div>
     <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table align-middle mb-0 cf-empile">
             <thead><tr><th>Clinique</th><th>Montant</th><th>Mode</th><th>Référence</th><th class="text-end">Décision</th></tr></thead>
             <tbody>
                 @foreach($paiements as $paiement)
                     <tr>
-                        <td>{{ $paiement->clinique->nom }}</td>
-                        <td class="text-nowrap">{{ number_format($paiement->montant, 0, ',', ' ') }} FCFA</td>
-                        <td>{{ \App\Models\PaiementAbonnement::MODES[$paiement->mode] }}</td>
-                        <td>{{ $paiement->reference }}</td>
+                        <td data-titre="Clinique">{{ $paiement->clinique->nom }}</td>
+                        <td data-titre="Montant" class="text-nowrap">{{ number_format($paiement->montant, 0, ',', ' ') }} FCFA</td>
+                        <td data-titre="Mode">{{ \App\Models\PaiementAbonnement::MODES[$paiement->mode] }}</td>
+                        <td data-titre="Référence">{{ $paiement->reference }}</td>
                         <td>
                             <form method="POST" action="{{ route('abonnement.traiter', $paiement) }}" class="d-flex justify-content-end gap-2 m-0">
                                 @csrf @method('PATCH')
@@ -51,7 +51,7 @@
 
 <div class="card shadow-sm border-0">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 cf-empile">
             <thead>
                 <tr>
                     <th>Clinique</th>
@@ -65,9 +65,9 @@
             <tbody>
                 @forelse($cliniques as $clinique)
                     <tr>
-                        <td>{{ $clinique->nom }}</td>
-                        <td>{{ $clinique->ville }}</td>
-                        <td>
+                        <td data-titre="Clinique">{{ $clinique->nom }}</td>
+                        <td data-titre="Ville">{{ $clinique->ville }}</td>
+                        <td data-titre="Abonnement">
                             @if(! $clinique->abonnementValide() && $clinique->statut_abonnement !== 'suspendu')
                                 <span class="badge text-bg-danger">expiré</span>
                             @else
@@ -76,9 +76,9 @@
                             </span>
                             @endif
                         </td>
-                        <td class="text-end">{{ $clinique->medecins_count }}</td>
-                        <td class="text-end">{{ $clinique->patients_count }}</td>
-                        <td class="text-end">{{ $clinique->rendez_vous_count }}</td>
+                        <td data-titre="Médecins" class="text-end">{{ $clinique->medecins_count }}</td>
+                        <td data-titre="Patients" class="text-end">{{ $clinique->patients_count }}</td>
+                        <td data-titre="Rendez-vous" class="text-end">{{ $clinique->rendez_vous_count }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="text-center text-muted py-4">Aucune clinique.</td></tr>

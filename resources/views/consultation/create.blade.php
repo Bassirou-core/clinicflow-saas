@@ -5,7 +5,7 @@
     <div class="col-lg-8">
         <div class="card shadow-sm border-0">
             <div class="card-body p-4">
-                <h4 class="text-primary fw-bold">Consultation</h4>
+                <h4 class="fw-bold">Consultation</h4>
                 <p class="text-muted">
                     {{ $rdv->patient->prenom }} {{ $rdv->patient->nom }}
                     · {{ $rdv->date_heure_debut->format('d/m/Y H:i') }}

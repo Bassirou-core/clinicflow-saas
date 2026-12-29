@@ -18,8 +18,10 @@
             <div class="py-4 mb-5" style="max-width: 720px">
                 <h1 class="display-5 fw-bold">Votre clinique, du rendez-vous à l'encaissement</h1>
                 <p class="lead my-4" style="color: #cbd5e1">La plateforme des cliniques sénégalaises : agenda sans conflit, ordonnances vérifiables par QR code et facturation en FCFA.</p>
-                <a href="{{ route('login') }}" class="btn btn-primary btn-lg">Accéder à mon espace</a>
-                <a href="{{ route('clinique.inscription') }}" class="btn btn-outline-light btn-lg">Inscrire ma clinique</a>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('login') }}" class="btn btn-primary btn-lg">Accéder à mon espace</a>
+                    <a href="{{ route('clinique.inscription') }}" class="btn btn-outline-light btn-lg">Inscrire ma clinique</a>
+                </div>
                 <div class="mt-3">Vous êtes patient ? <a class="link-light" href="{{ route('patient.inscription') }}">Créez votre compte</a></div>
             </div>
 

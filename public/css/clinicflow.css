@@ -7,6 +7,9 @@
 body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, system-ui, sans-serif; }
 .btn-primary { --bs-btn-bg: #2563eb; --bs-btn-border-color: #2563eb; --bs-btn-hover-bg: #1d4ed8; --bs-btn-hover-border-color: #1d4ed8; }
 .card { border: 0; border-radius: 14px; }
+/* Les tableaux suivent les coins arrondis des cartes */
+.card > .table-responsive { border-radius: 0 0 14px 14px; }
+.card > .table-responsive:first-child { border-radius: 14px; }
 
 .cf-app { display: flex; flex-wrap: wrap; min-height: 100vh; }
 .cf-menu { flex: 1 0 232px; max-width: 100%; background: var(--cf-nuit); color: #cbd5e1; padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; }
@@ -39,6 +42,14 @@ body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, sy
 .cf-cloche:hover { background: var(--cf-fond); color: var(--cf-bleu); }
 .cf-pastille { position: absolute; top: 1px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #dc2626; color: #fff; font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center; }
 
+/* Cartes de chiffres : une ombre apparaît au passage */
+.cf-carte { box-shadow: 0 1px 3px rgba(15, 23, 42, .08); transition: box-shadow .2s, transform .2s; }
+.cf-carte:hover { box-shadow: 0 12px 28px rgba(15, 23, 42, .16); transform: translateY(-3px); }
+.cf-carte-lien { text-decoration: none; color: inherit; }
+.cf-carte-lien:hover { color: inherit; }
+.cf-carte-lien:focus-visible { outline: 2px solid var(--cf-bleu); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cf-carte { transition: none; } .cf-carte:hover { transform: none; } }
+
 .cf-barre { height: 8px; background: #e2e8f0; border-radius: 4px; }
 .cf-barre > div { height: 8px; border-radius: 4px; }
 
@@ -55,6 +66,9 @@ body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, sy
     .cf-contenu { padding: 16px; }
     .cf-menu .collapse.show { display: flex; }
 
+    /* Une carte seule sur sa ligne prend toute la largeur */
+    .row > .col-6:last-child:nth-child(odd) { width: 100%; }
+    .cf-empile td { word-break: break-word; text-align: left !important; }
     .cf-empile thead { display: none; }
     .cf-empile, .cf-empile tbody, .cf-empile tr, .cf-empile td { display: block; width: 100%; }
     .cf-empile tr { padding: 12px; border-bottom: 1px solid #e2e8f0; }
