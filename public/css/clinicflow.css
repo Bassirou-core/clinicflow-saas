@@ -50,6 +50,16 @@ body { background: var(--cf-fond); color: var(--cf-nuit); font-family: Inter, sy
 .cf-carte-lien:focus-visible { outline: 2px solid var(--cf-bleu); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .cf-carte { transition: none; } .cf-carte:hover { transform: none; } }
 
+/* Formulaires de mot de passe */
+.cf-cadenas { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: #dbeafe; color: var(--cf-bleu); }
+.cf-secret { position: relative; }
+.cf-secret input { padding-right: 96px; font-size: 1rem; }
+.cf-secret button { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); border: 0; background: none; color: var(--cf-bleu); font-size: .85rem; font-weight: 600; padding: 6px 8px; }
+.cf-regles { list-style: none; padding: 0; margin: 0 0 20px; font-size: .85rem; color: #64748b; }
+.cf-regles li::before { content: "○"; display: inline-block; width: 20px; }
+.cf-regles li.ok { color: #15803d; font-weight: 600; }
+.cf-regles li.ok::before { content: "✓"; }
+
 .cf-barre { height: 8px; background: #e2e8f0; border-radius: 4px; }
 .cf-barre > div { height: 8px; border-radius: 4px; }
 

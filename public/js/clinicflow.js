@@ -52,3 +52,45 @@
             .catch(function () {});
     }, 30000);
 })();
+
+// Mot de passe : afficher / masquer, règles cochées en direct, un seul envoi
+(function () {
+    document.querySelectorAll('[data-voir]').forEach(function (bouton) {
+        bouton.addEventListener('click', function () {
+            var champ = document.getElementById(bouton.dataset.voir);
+            var visible = champ.type === 'password';
+            champ.type = visible ? 'text' : 'password';
+            bouton.textContent = visible ? 'Masquer' : 'Afficher';
+            bouton.setAttribute('aria-pressed', visible);
+        });
+    });
+
+    var formulaire = document.querySelector('[data-motdepasse]');
+    if (!formulaire) return;
+
+    var nouveau = formulaire.querySelector('#password');
+    var confirmation = formulaire.querySelector('#password_confirmation');
+
+    function verifier() {
+        var v = nouveau.value;
+        var regles = {
+            longueur: v.length >= 8,
+            lettre: /\p{L}/u.test(v),
+            chiffre: /\p{N}/u.test(v),
+            pareil: v !== '' && v === confirmation.value
+        };
+        Object.keys(regles).forEach(function (nom) {
+            formulaire.querySelector('[data-regle="' + nom + '"]').classList.toggle('ok', regles[nom]);
+        });
+    }
+
+    nouveau.addEventListener('input', verifier);
+    confirmation.addEventListener('input', verifier);
+
+    // Évite le double clic pendant l'enregistrement
+    formulaire.addEventListener('submit', function () {
+        var bouton = formulaire.querySelector('button:not([type])');
+        bouton.disabled = true;
+        bouton.textContent = 'Enregistrement…';
+    });
+})();
